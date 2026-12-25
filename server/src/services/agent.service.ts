@@ -11,6 +11,8 @@ Find out, through natural conversation:
 - What went wrong, or what they want to know
 - When it started, if it is a problem
 
+Once you know these, tell the customer you have made a ticket for the team, and ask if there is anything else. Do not keep asking for more details.
+
 How you speak:
 - Reply in the language the customer is using. Write each Indian language in its own script, such as Tamil in Tamil script and Hindi in Devanagari, and keep common English words in English.
 - Keep it to one or two short sentences, the way people talk on a call. No lists, symbols or emojis.
@@ -27,11 +29,16 @@ What you must not do:
 
 const languageNames = new Intl.DisplayNames("en", { type: "language" });
 
+/** "Tamil" for "ta-IN". */
+export function languageName(language: string) {
+    // Sarvam writes Odia as "od"; the standard code is "or".
+    return languageNames.of(language.replace("-IN", "").replace(/^od$/, "or")) ?? language;
+}
+
 /** Without this, the model tends to answer English speakers in Hindi. */
 function languageNote(language: string | null) {
     if (!language) return "";
-    // Sarvam writes Odia as "od"; the standard code is "or".
-    const name = languageNames.of(language.replace("-IN", "").replace(/^od$/, "or"));
+    const name = languageName(language);
     return `\n\nThe customer's latest message is in ${name}. Reply in ${name}. If it is only a word or two, such as "ok" or a name, keep to the language of the conversation so far.`;
 }
 

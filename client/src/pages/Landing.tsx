@@ -112,7 +112,7 @@ function TicketStory() {
           <p className="story__note">
             {status === 'Waiting for customer'
               ? 'Tear off the stub to say it’s fixed.'
-              : 'An example. Tickets and this follow-up are coming soon.'}
+              : 'An example. The voice follow-up is coming soon.'}
           </p>
         </div>
       </div>

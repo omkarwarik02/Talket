@@ -1,8 +1,10 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
+import { Link } from 'react-router'
 import Counter from '../components/reactbits/Counter/Counter'
 import Magnet from '../components/reactbits/Magnet/Magnet'
 import SpotlightCard from '../components/reactbits/SpotlightCard/SpotlightCard'
 import SparkRim from '../components/SparkRim'
+import TicketCard from '../components/TicketCard'
 import { useRecorder, type RecorderStatus } from '../hooks/useRecorder'
 import { useTalk } from '../hooks/useTalk'
 import './CustomerCall.css'
@@ -40,6 +42,7 @@ const formatTime = (total: number) =>
 function CustomerCall() {
   const waveformRef = useRef<HTMLDivElement>(null)
   const mainButtonRef = useRef<HTMLButtonElement>(null)
+  const chatRef = useRef<HTMLDivElement>(null)
   const replyAudioRef = useRef<HTMLAudioElement>(null)
   const recorder = useRecorder(waveformRef)
   const talk = useTalk()
@@ -48,16 +51,6 @@ function CustomerCall() {
   const isCapturing = status === 'recording' || status === 'paused'
   const isBusy = status === 'requesting' || status === 'stopping'
   const isTooLong = isCapturing ? seconds >= MAX_SECONDS : duration >= MAX_SECONDS
-
-  const main = isCapturing
-    ? { label: 'Stop', icon: 'stop' as const, action: recorder.stop }
-    : status === 'recorded'
-      ? {
-          label: isPlaying ? 'Pause' : 'Play',
-          icon: isPlaying ? ('pause' as const) : ('play' as const),
-          action: recorder.togglePlay,
-        }
-      : { label: 'Record', icon: 'mic' as const, action: recorder.start }
 
   const sendMessage = () => {
     if (!recording || talk.status === 'sending') return
@@ -69,7 +62,7 @@ function CustomerCall() {
   const recordAgain = () => {
     recorder.reset()
     talk.nextMessage()
-    mainButtonRef.current?.focus()
+    mainButtonRef.current?.focus({ preventScroll: true })
   }
 
   const answer = () => {
@@ -82,8 +75,43 @@ function CustomerCall() {
   const startOver = () => {
     recorder.reset()
     talk.reset()
-    mainButtonRef.current?.focus()
+    mainButtonRef.current?.focus({ preventScroll: true })
   }
+
+  const hasReplied = talk.status === 'success'
+
+  // One button in one place: Record, Stop, then Reply.
+  const main = isCapturing
+    ? { label: 'Stop', icon: 'stop' as const, action: recorder.stop }
+    : hasReplied || (status === 'idle' && talk.callId)
+      ? { label: 'Reply', icon: 'mic' as const, action: answer }
+      : status === 'recorded'
+        ? {
+            label: isPlaying ? 'Pause' : 'Play',
+            icon: isPlaying ? ('pause' as const) : ('play' as const),
+            action: recorder.togglePlay,
+          }
+        : { label: 'Record', icon: 'mic' as const, action: recorder.start }
+
+  const latest = talk.results.at(-1)
+
+  // Brings a new reply into view, with the button still in reach.
+  useEffect(() => {
+    const chat = chatRef.current
+    const card = chat?.closest('.recorder')
+    const reply = chat?.lastElementChild
+    if (!latest || !chat || !card || !reply) return
+    const isStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const behavior = isStill ? 'instant' : 'smooth'
+    // Beside the controls the chat scrolls by itself. Above them it scrolls with the page.
+    const scrollsByItself = getComputedStyle(chat).overflowY === 'auto'
+    if (scrollsByItself) chat.scrollTo({ top: chat.scrollHeight, behavior })
+    if (scrollsByItself || card.clientHeight < window.innerHeight - 100) {
+      card.scrollIntoView({ block: 'nearest', behavior })
+    } else {
+      reply.scrollIntoView({ block: 'start', behavior })
+    }
+  }, [latest])
 
   return (
     <div className="call">
@@ -94,81 +122,131 @@ function CustomerCall() {
         spotlightSize={320}
         intensity={0.12}
         data-status={status}
+        data-conversation={latest ? (hasReplied ? 'replied' : 'answering') : undefined}
       >
-        <div className="recorder__top">
-          <p className="recorder__status" role="status">
-            <span className="recorder__dot" aria-hidden="true" />
-            {STATUS_TEXT[status]}
-          </p>
-          <div className="recorder__time">
-            <div role="timer" aria-label={formatTime(seconds)}>
-              <span className="recorder__digits" aria-hidden="true">
-                <Counter value={Math.floor(seconds / 60)} minDigits={2} fontSize="inherit" intro={false} />
-                <span>:</span>
-                <Counter value={seconds % 60} minDigits={2} fontSize="inherit" intro={false} />
-              </span>
+        {/* Lenis scrolls the page, so it has to leave the wheel alone here. */}
+        <div className="chat" ref={chatRef} role="log" aria-label="Conversation" data-lenis-prevent>
+          {!latest && <p className="chat__empty">Your conversation appears here.</p>}
+          {talk.results.map((result) => (
+            <div className="reply" key={result.audioUrl} lang={result.language ?? undefined}>
+              <p className="reply__who" lang="en">You said</p>
+              <p className="reply__customer">{result.text}</p>
+              <p className="reply__who" lang="en">Talket replied</p>
+              <p className="reply__agent">{result.reply}</p>
+              {result === latest && (
+                <audio ref={replyAudioRef} src={result.audioUrl} controls autoPlay aria-label="Talket’s reply" />
+              )}
             </div>
-            {status === 'recorded' && duration > 0 && (
-              <span className="recorder__duration">of {formatTime(duration)}</span>
-            )}
-          </div>
+          ))}
         </div>
 
-        <div className="recorder__wave" ref={waveformRef} />
+        <div className="recorder__dock">
+          <div className="recorder__top">
+            <p className="recorder__status" role="status">
+              <span className="recorder__dot" aria-hidden="true" />
+              {hasReplied ? 'Your turn to reply' : STATUS_TEXT[status]}
+            </p>
+            <div className="recorder__time">
+              <div role="timer" aria-label={formatTime(seconds)}>
+                <span className="recorder__digits" aria-hidden="true">
+                  <Counter value={Math.floor(seconds / 60)} minDigits={2} fontSize="inherit" intro={false} />
+                  <span>:</span>
+                  <Counter value={seconds % 60} minDigits={2} fontSize="inherit" intro={false} />
+                </span>
+              </div>
+              {status === 'recorded' && !hasReplied && duration > 0 && (
+                <span className="recorder__duration">of {formatTime(duration)}</span>
+              )}
+            </div>
+          </div>
 
-        <div className="recorder__controls">
-          <div className="recorder__side">
-            {isCapturing && (
-              <button
-                type="button"
-                className="text-button"
-                onClick={status === 'paused' ? recorder.resume : recorder.pause}
-              >
-                {status === 'paused' ? 'Resume' : 'Pause'}
-              </button>
-            )}
-            {status === 'recorded' && talk.callId && talk.status !== 'success' ? (
-              <button type="button" className="text-button" onClick={recordAgain}>
-                Record again
-              </button>
-            ) : (
-              (status === 'recorded' || (status === 'idle' && talk.callId)) && (
-                <button type="button" className="text-button" onClick={startOver}>
-                  Start over
+          <div className="recorder__wave" ref={waveformRef} />
+
+          <div className="recorder__controls">
+            <div className="recorder__side">
+              {isCapturing && (
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={status === 'paused' ? recorder.resume : recorder.pause}
+                >
+                  {status === 'paused' ? 'Resume' : 'Pause'}
                 </button>
-              )
-            )}
-          </div>
+              )}
+              {status === 'recorded' && talk.callId && talk.status !== 'success' ? (
+                <button type="button" className="text-button" onClick={recordAgain}>
+                  Record again
+                </button>
+              ) : (
+                (status === 'recorded' || (status === 'idle' && talk.callId)) && (
+                  <button type="button" className="text-button" onClick={startOver}>
+                    Start over
+                  </button>
+                )
+              )}
+            </div>
 
-          <Magnet padding={48} magnetStrength={5} disabled={isBusy}>
-            <button
-              ref={mainButtonRef}
-              type="button"
-              className="main-button"
-              onClick={() => {
-                if (!isBusy) main.action()
-              }}
-              aria-disabled={isBusy}
-            >
-              <span className="main-button__disc">
-                <SparkRim active={status === 'recording'} />
-                <Icon name={main.icon} />
-              </span>
-              {main.label}
-            </button>
-          </Magnet>
-
-          <div className="recorder__side">
-            {status === 'recorded' && recording && (
-              <a
-                className="text-button"
-                href={recording.url}
-                download={`customer-recording.${recording.extension}`}
+            <Magnet padding={48} magnetStrength={5} disabled={isBusy}>
+              <button
+                ref={mainButtonRef}
+                type="button"
+                className="main-button"
+                onClick={() => {
+                  if (!isBusy) main.action()
+                }}
+                aria-disabled={isBusy}
               >
-                Download
-              </a>
-            )}
+                <span className="main-button__disc">
+                  <SparkRim active={status === 'recording'} />
+                  <Icon name={main.icon} />
+                </span>
+                {main.label}
+              </button>
+            </Magnet>
+
+            <div className="recorder__side">
+              {status === 'recorded' && recording && (
+                <a
+                  className="text-button"
+                  href={recording.url}
+                  download={`customer-recording.${recording.extension}`}
+                >
+                  Download
+                </a>
+              )}
+            </div>
           </div>
+
+          {error && (
+            <p className="recorder__error" role="alert">
+              {error}
+            </p>
+          )}
+
+          {isTooLong && (
+            <p className="recorder__error" role="alert">
+              {isCapturing
+                ? 'This message is over 30 seconds, so it can’t be sent. Stop and record a shorter one.'
+                : 'This message is too long to send. Start over and keep it under 30 seconds.'}
+            </p>
+          )}
+
+          {status === 'recorded' && !isTooLong && talk.status !== 'success' && (
+            <button
+              type="button"
+              className="send-button"
+              onClick={sendMessage}
+              aria-disabled={talk.status === 'sending'}
+            >
+              {talk.status === 'sending' ? 'Sending message…' : 'Send message'}
+            </button>
+          )}
+
+          {talk.error && (
+            <p className="recorder__error" role="alert">
+              {talk.error}
+            </p>
+          )}
         </div>
 
         {recorder.microphones.length > 0 && (
@@ -187,56 +265,14 @@ function CustomerCall() {
             </select>
           </label>
         )}
-
-        {error && (
-          <p className="recorder__error" role="alert">
-            {error}
-          </p>
-        )}
-
-        {isTooLong && (
-          <p className="recorder__error" role="alert">
-            {isCapturing
-              ? 'This message is over 30 seconds, so it can’t be sent. Stop and record a shorter one.'
-              : 'This message is too long to send. Start over and keep it under 30 seconds.'}
-          </p>
-        )}
-
-        {status === 'recorded' && !isTooLong && talk.status !== 'success' && (
-          <button
-            type="button"
-            className="send-button"
-            onClick={sendMessage}
-            aria-disabled={talk.status === 'sending'}
-          >
-            {talk.status === 'sending' ? 'Sending message…' : 'Send message'}
-          </button>
-        )}
-
-        {talk.error && (
-          <p className="recorder__error" role="alert">
-            {talk.error}
-          </p>
-        )}
-
-        <div aria-live="polite">
-          {talk.result && (
-            <div className="reply" lang={talk.result.language ?? undefined}>
-              <p className="reply__who" lang="en">You said</p>
-              <p className="reply__customer">{talk.result.text}</p>
-              <p className="reply__who" lang="en">Talket replied</p>
-              <p className="reply__agent">{talk.result.reply}</p>
-              <audio ref={replyAudioRef} src={talk.result.audioUrl} controls autoPlay aria-label="Talket’s reply" />
-            </div>
-          )}
-        </div>
-
-        {talk.status === 'success' && (
-          <button type="button" className="send-button" onClick={answer}>
-            Reply to Talket
-          </button>
-        )}
       </SpotlightCard>
+
+      {latest?.ticket && (
+        <section className="call__ticket" aria-label="Your ticket">
+          <TicketCard ticket={latest.ticket} paper="white" />
+          <Link to="/admin">See it on the team dashboard</Link>
+        </section>
+      )}
     </div>
   )
 }

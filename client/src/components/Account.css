@@ -1,0 +1,38 @@
+/* Its two parts sit straight in the page header, so the warning gets a full row. */
+.account {
+  display: contents;
+}
+
+.account__links {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 var(--space-3);
+}
+
+.account__links span {
+  padding: 10px 0 6px;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.account a,
+.account button {
+  padding: 10px 0 6px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.account__warning {
+  width: 100%;
+}
+
+.account__warning button + button {
+  margin-left: var(--space-3);
+}

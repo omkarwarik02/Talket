@@ -1,10 +1,24 @@
 import { useEffect, type ReactNode } from 'react'
 import { Link } from 'react-router'
+import Account from './Account'
 import Logo from './Logo'
 import './PageShell.css'
 
 /** Frame for the pages behind the landing page: a way home, a title, the tool. */
-function PageShell({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
+function PageShell({
+  title,
+  intro,
+  hasAccount = true,
+  isWide = false,
+  children,
+}: {
+  title: string
+  intro: string
+  /** Shows who is logged in, and the way out. */
+  hasAccount?: boolean
+  isWide?: boolean
+  children: ReactNode
+}) {
   useEffect(() => {
     const previous = document.title
     document.title = `${title} | Talket`
@@ -14,11 +28,12 @@ function PageShell({ title, intro, children }: { title: string; intro: string; c
   }, [title])
 
   return (
-    <div className="shell">
+    <div className={`shell${isWide ? ' shell--wide' : ''}`}>
       <header>
         <Link className="shell__brand" to="/">
           <Logo />
         </Link>
+        {hasAccount && <Account />}
       </header>
       <main>
         <h1>{title}</h1>

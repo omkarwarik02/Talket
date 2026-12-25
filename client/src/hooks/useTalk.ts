@@ -13,7 +13,8 @@ export function useTalk() {
   const requestRef = useRef<AbortController | null>(null)
 
   const [status, setStatus] = useState<TalkStatus>('idle')
-  const [result, setResult] = useState<TalkResult | null>(null)
+  /** Everything said in this conversation, oldest first. */
+  const [results, setResults] = useState<TalkResult[]>([])
   const [error, setError] = useState<string | null>(null)
   /** Set after the first reply, until the customer starts over. */
   const [callId, setCallId] = useState<string | null>(null)
@@ -27,14 +28,14 @@ export function useTalk() {
     requestRef.current = request
 
     setStatus('sending')
-    setResult(null)
     setError(null)
 
     try {
       const { audio, ...rest } = await sendTalk(blob, extension, callId, request.signal)
       if (request.signal.aborted) return
       setCallId(rest.callId)
-      setResult({ ...rest, audioUrl: `data:audio/mpeg;base64,${audio}` })
+      const result = { ...rest, audioUrl: `data:audio/mpeg;base64,${audio}` }
+      setResults((earlier) => [...earlier, result])
       setStatus('success')
     } catch (cause) {
       if (request.signal.aborted) return
@@ -57,9 +58,9 @@ export function useTalk() {
   /** Forgets the conversation. */
   const reset = useCallback(() => {
     nextMessage()
-    setResult(null)
+    setResults([])
     setCallId(null)
   }, [nextMessage])
 
-  return { status, result, error, callId, send, nextMessage, reset }
+  return { status, results, error, callId, send, nextMessage, reset }
 }

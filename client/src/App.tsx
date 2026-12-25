@@ -21,6 +21,7 @@ function App() {
           element={
             <PageShell
               title="Tell us what’s wrong"
+              isWide
               intro="Record your problem in any of 10 Indian languages or English. Talket replies in the same language."
             >
               <Suspense fallback={<p role="status">Opening the recorder…</p>}>

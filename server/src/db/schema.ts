@@ -11,9 +11,11 @@ export const ticketStatus = pgEnum("ticket_status", [
     "Closed",
 ]);
 
-/** Everyone starts as a guest. Signing in will add details to the same row. */
+/** Everyone starts as a guest. Signing in with Google fills in the Google ID and email. */
 export const users = pgTable("users", {
     id: uuid().primaryKey().defaultRandom(),
+    googleId: text().unique(),
+    email: text(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
 

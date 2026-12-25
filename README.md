@@ -30,9 +30,9 @@ This project is being built from 25 to 29 December 2026.
 - [x] Hear the reply in the customer's language
 - [x] Remember the whole conversation
 - [x] Speak 10 Indian languages: Hindi, Marathi, Bengali, Gujarati, Punjabi, Tamil, Telugu, Kannada, Malayalam and Odia
-- [x] Start as a guest, with no sign-up
-- [ ] Create and save tickets
-- [ ] Show real tickets on the admin dashboard (it has sample tickets for now)
+- [x] Start as a guest, with no sign-up, or sign in with Google
+- [x] Create and save tickets, with a priority and a team
+- [x] Show real tickets on the team dashboard
 - [ ] Call the customer back and reopen unsolved tickets
 
 ## How Sarvam is used
@@ -80,7 +80,14 @@ Create a file named `.env` inside `server`:
 SARVAM_API_KEY=your_key_here
 DATABASE_URL=postgresql://user:password@host:5432/talket
 PORT=5000
+
+# Only for "Continue with Google"
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+APP_URL=http://localhost:5173
 ```
+
+For Google sign-in, create a web OAuth client in Google Cloud with the redirect address `http://localhost:5173/api/session/google/callback`. Everything else works without it.
 
 Create the tables:
 
@@ -106,6 +113,45 @@ npm run dev
 
 Open the link that Vite shows, usually http://localhost:5173, and go to `/call`. Allow the microphone, record your problem and send it. Keep each message under 30 seconds.
 
+## Put it online
+
+Express serves the API and the website together, so Talket needs one Node.js web service and one PostgreSQL database.
+
+**1. Create the tables.** Skip this if the online app uses a database that already has them. Otherwise put the online database's address in `DATABASE_URL` in `server/.env` on your computer, then run:
+
+```bash
+cd server
+npx drizzle-kit migrate
+```
+
+**2. Create a web service** from this repository, with these settings:
+
+| Setting | Value |
+| --- | --- |
+| Main folder | The top of the repository |
+| Node.js version | 22.9 or newer |
+| Build command | `npm run build` |
+| Start command | `npm start` |
+| Health check | `/health` |
+| Copies running | 1, because the limits are counted in memory |
+
+**3. Add the environment variables** in the host's settings. Don't upload a `.env` file.
+
+| Name | Value |
+| --- | --- |
+| `SARVAM_API_KEY` | Your Sarvam key |
+| `DATABASE_URL` | The database's address |
+| `APP_URL` | The website's address, such as `https://talket.example.com` |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Only for Google sign-in |
+
+The host sets `PORT` itself. `APP_URL` has to start with `https://`: it keeps the login cookie on secure connections, and it is where Google sends people back to.
+
+**4. Allow the address in Google.** In Google Cloud, add `https://your-address/api/session/google/callback` to the OAuth client's redirect addresses, then publish the app so that anyone can sign in.
+
+**5. Check the visitor limits.** The server expects exactly one proxy in front of it. Send a voice message on Wi-Fi, then one from a phone on mobile data. In the browser's network tab, the `RateLimit` header of each first message should show `r=9`. If the second one shows `r=8`, the host uses more proxies: change the number in `app.set("trust proxy", 1)` in `server/src/index.ts`.
+
+To try the same build on your computer, run `npm run build` and `npm start` in the main folder, then open http://localhost:5000. Google sign-in goes to `APP_URL`, so it still opens the development address.
+
 ## API
 
 | Method | Path | What it does |
@@ -113,10 +159,23 @@ Open the link that Vite shows, usually http://localhost:5173, and go to `/call`.
 | `GET` | `/health` | Checks that the server is running |
 | `GET` | `/api/session` | Says whether this browser already has a user |
 | `POST` | `/api/session/guest` | Starts a guest, with no sign-up |
-| `POST` | `/api/voice/transcribe` | Audio in, text and language out |
-| `POST` | `/api/voice/talk` | Audio in; call ID, text, reply and spoken reply (base64 MP3) out |
+| `GET` | `/api/session/google` | Opens Google sign-in |
+| `POST` | `/api/session/sign-out` | Signs this browser out |
+| `GET` | `/api/tickets` | This visitor's tickets |
+| `POST` | `/api/tickets/:id/resolve` | The team says it is fixed, so the ticket waits for the customer |
+| `POST` | `/api/voice/talk` | Audio in; call ID, text, ticket, reply and spoken reply (base64 MP3) out |
 
-Both voice routes take the recording as a form file named `audio`, up to 10 MB. To continue a conversation, send the `callId` from the last `/talk` reply as a form field.
+`/api/voice/talk` takes the recording as a form file named `audio`, up to 10 MB. To continue a conversation, send the `callId` from the last reply as a form field.
+
+### Limits
+
+| What | Limit |
+| --- | --- |
+| Voice messages from one IP address | 10 per minute and 60 per day |
+| New guests from one IP address | 10 per hour |
+| Voice messages from everyone | 400 per day |
+
+Over a limit, the server answers `429` with a message the app shows. The counts are kept in memory, so they start again when the server restarts.
 
 ## Project structure
 
@@ -129,7 +188,7 @@ server/src/
   routes/        which URL goes where
   controllers/   check the request and send the response
   services/      Sarvam calls and the agent's instructions
-  middleware/    audio uploads
+  middleware/    audio uploads, rate limits
 ```
 
 ## Author

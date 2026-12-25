@@ -5,6 +5,101 @@
   background-color: var(--bg);
 }
 
+/* Wide: controls on the left, conversation on the right. Narrow: the conversation
+   sits above the controls, which stay at the bottom of the screen. */
+.call {
+  container-type: inline-size;
+}
+
+.recorder.spotlight-card {
+  /* Clip, not hidden, so the controls can stick. */
+  overflow: clip;
+  scroll-margin: 88px 0 16px;
+}
+
+/* Once a message is sent, its waveform gives way to the resting line. */
+[data-conversation='replied'] .recorder__wave > * {
+  visibility: hidden;
+}
+
+[data-conversation='replied'][data-status] .recorder__wave::before {
+  content: '';
+}
+
+@container (min-width: 860px) {
+  .recorder.spotlight-card {
+    display: grid;
+    grid-template: 1fr auto / minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 calc(var(--space-panel) * 2);
+  }
+
+  .recorder__dock,
+  .recorder__mic {
+    grid-column: 1;
+  }
+
+  .recorder__dock {
+    grid-row: 1;
+    /* Room for the send button, so nothing moves when it appears. */
+    min-height: 510px;
+  }
+
+  .chat {
+    grid-area: 1 / 2 / span 2;
+    /* The controls set the height. A long conversation scrolls inside it. */
+    height: 0;
+    min-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
+}
+
+@container (max-width: 859.98px) {
+  .chat__empty {
+    display: none;
+  }
+
+  [data-conversation] .recorder__dock {
+    position: sticky;
+    z-index: 1;
+    bottom: 0;
+    margin: var(--space-2) calc(var(--space-panel) * -1) 0;
+    padding: var(--space-2) var(--space-panel);
+    background: var(--bg);
+  }
+
+  [data-conversation] .recorder__top {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-2);
+  }
+
+  [data-conversation] .recorder__digits {
+    font-size: 24px;
+  }
+
+  [data-conversation] .recorder__wave {
+    margin-block: var(--space-1);
+  }
+
+  [data-conversation] .send-button {
+    margin-top: var(--space-2);
+  }
+
+  [data-conversation='replied'] .recorder__top {
+    display: none;
+  }
+
+  /* The width stays, because the waveform is drawn to fit it. */
+  [data-conversation='replied'] .recorder__wave {
+    height: 0;
+    margin: 0;
+    overflow: hidden;
+  }
+}
+
 .recorder__top {
   display: grid;
   justify-items: center;
@@ -140,7 +235,7 @@
   opacity: 0.55;
 }
 
-.main-button:focus-visible {
+.call .main-button.main-button:focus-visible {
   outline: none;
 }
 
@@ -227,9 +322,17 @@
 }
 
 /* The same two speech bubbles as on the landing page. */
+.chat__empty {
+  color: var(--ink-soft);
+}
+
 .reply {
   display: grid;
-  margin-top: var(--space-5);
+  scroll-margin-top: 88px;
+}
+
+.reply + .reply {
+  margin-top: var(--space-3);
 }
 
 .reply__who {
@@ -275,8 +378,11 @@
   }
 
   .text-button {
-    padding-inline: 8px;
+    padding-inline: 4px;
     font-size: 15px;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
   }
 }
 
@@ -284,4 +390,19 @@
   .recorder__dot {
     animation: none !important;
   }
+}
+
+.call__ticket {
+  /* The ticket starts at full size, then shrinks to fit. */
+  overflow-x: clip;
+  margin-top: var(--space-5);
+  text-align: center;
+}
+
+.call__ticket a {
+  display: inline-block;
+  margin-top: var(--space-2);
+  padding: 10px 0 6px;
+  color: var(--ink);
+  text-underline-offset: 4px;
 }

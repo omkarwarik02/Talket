@@ -1,17 +1,39 @@
+import { join } from "node:path";
 import express, { type ErrorRequestHandler } from "express";
 import multer from "multer";
 import sessionRoutes from "./routes/session.routes.js";
+import ticketRoutes from "./routes/ticket.routes.js";
 import voiceRoutes from "./routes/voice.routes.js";
 
 const app = express();
 const port = Number(process.env.PORT) || 5000;
+
+/** The built website. In development Vite serves it instead. */
+const WEBSITE = join(import.meta.dirname, "../../client/dist");
+
+// The host puts one proxy in front of the server. Trusting only that one gives the
+// visitor's real IP address, and stops people from making one up.
+app.set("trust proxy", 1);
 
 app.get("/health", (_req, res) => {
     res.json({ status: "ok" });
 });
 
 app.use("/api/session", sessionRoutes);
+app.use("/api/tickets", ticketRoutes);
 app.use("/api/voice", voiceRoutes);
+app.use("/api", (_req, res) => {
+    res.status(404).json({ error: "There is nothing at this address" });
+});
+
+// Asset names change with their content, so browsers can keep them.
+app.use("/assets", express.static(join(WEBSITE, "assets"), { immutable: true, maxAge: "1y" }));
+app.use(express.static(WEBSITE));
+
+// Every other address is a page, and React decides which one.
+app.get("/{*page}", (_req, res) => {
+    res.sendFile("index.html", { root: WEBSITE });
+});
 
 // Express recognises error handlers by their four arguments, and this one must
 // stay after all routes.

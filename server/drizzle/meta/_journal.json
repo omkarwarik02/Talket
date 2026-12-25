@@ -15,6 +15,13 @@
       "when": 1798206131692,
       "tag": "0001_heavy_fantastic_four",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798208701303,
+      "tag": "0002_youthful_angel",
+      "breakpoints": true
     }
   ]
 }

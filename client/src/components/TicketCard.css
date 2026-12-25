@@ -72,3 +72,20 @@
   height: 100%;
   padding: 6px 32px 0;
 }
+
+.ticket {
+  text-align: left;
+}
+
+.ticket--white {
+  --ink-soft: #595959;
+}
+
+.ticket h3,
+.ticket dd {
+  overflow-wrap: anywhere;
+}
+
+.ticket dd::first-letter {
+  text-transform: uppercase;
+}

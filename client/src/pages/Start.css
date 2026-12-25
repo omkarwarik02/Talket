@@ -1,8 +1,21 @@
-.start {
-  max-width: 420px;
+/* This page is one short choice, so its title and text are centred over the buttons. */
+main:has(> .start) {
+  text-align: center;
 }
 
-.start button {
+main:has(> .start) .shell__intro {
+  margin-inline: auto;
+}
+
+.start {
+  max-width: 420px;
+  margin-inline: auto;
+}
+
+.start button,
+.start__google {
+  display: block;
+  box-sizing: border-box;
   width: 100%;
   min-height: 60px;
   padding: 15px 20px 10px;
@@ -12,6 +25,8 @@
   color: var(--on-ink);
   font: inherit;
   font-weight: 560;
+  text-align: center;
+  text-decoration: none;
   cursor: pointer;
 }
 
@@ -19,17 +34,20 @@
   background: var(--ink-hover);
 }
 
-.start button:focus-visible {
+.start button:focus-visible,
+.start__google:focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 4px;
 }
 
 .start .start__google {
   margin-top: var(--space-4);
-  border-color: var(--line);
   background: none;
-  color: var(--ink-soft);
-  cursor: default;
+  color: var(--ink);
+}
+
+.start .start__google:hover {
+  background: var(--card);
 }
 
 .start p {

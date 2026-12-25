@@ -1,10 +1,11 @@
 import { Router } from "express";
-import { talk, transcribe } from "../controllers/voice.controller.js";
+import { talk } from "../controllers/voice.controller.js";
+import { appLimit, guestLimit, visitorLimits } from "../middleware/limit.middleware.js";
 import { upload } from "../middleware/upload.middleware.js";
 
 const router = Router();
 
-router.post("/transcribe", upload.single("audio"), transcribe);
-router.post("/talk", upload.single("audio"), talk);
+// The first message also creates a guest, so it counts as one.
+router.post("/talk", visitorLimits, guestLimit, appLimit, upload.single("audio"), talk);
 
 export default router;
