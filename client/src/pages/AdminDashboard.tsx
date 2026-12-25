@@ -3,7 +3,7 @@ import PageShell from '../components/PageShell'
 import type { Ticket } from '../components/TicketCard'
 import './AdminDashboard.css'
 
-const SAMPLES: Ticket[] = [
+const SAMPLES: Omit<Ticket, 'priority' | 'team'>[] = [
   { id: 'TKT-1042', customerId: 'CUS-2087', name: 'Asha', problem: 'Fridge not cooling', startedAt: '2 days ago', language: 'Hindi', status: 'Open' },
   { id: 'TKT-1041', customerId: 'CUS-1960', name: 'Sameer', problem: 'Order not delivered', startedAt: 'Monday', language: 'Marathi', status: 'Reopened' },
   { id: 'TKT-1040', customerId: 'CUS-1874', name: 'Neha', problem: 'Washing machine stops', startedAt: 'Yesterday', language: 'English', status: 'Waiting for customer' },

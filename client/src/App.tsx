@@ -4,6 +4,7 @@ import PageShell from './components/PageShell'
 import SmoothScroll from './components/SmoothScroll'
 import AdminDashboard from './pages/AdminDashboard'
 import Landing from './pages/Landing'
+import Start from './pages/Start'
 
 // Brings the audio recorder with it, so it loads only when someone opens it.
 const CustomerCall = lazy(() => import('./pages/CustomerCall'))
@@ -14,12 +15,13 @@ function App() {
       <SmoothScroll />
       <Routes>
         <Route path="/" element={<Landing />} />
+        <Route path="/start" element={<Start />} />
         <Route
           path="/call"
           element={
             <PageShell
               title="Tell us what’s wrong"
-              intro="Record your problem in Hindi, Marathi or English. Talket replies in the same language."
+              intro="Record your problem in any of 10 Indian languages or English. Talket replies in the same language."
             >
               <Suspense fallback={<p role="status">Opening the recorder…</p>}>
                 <CustomerCall />

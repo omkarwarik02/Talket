@@ -15,9 +15,9 @@ Many support systems also expect customers to type, press menu buttons or speak 
 
 ## The idea
 
-1. The customer explains the problem by voice, in Hindi, Marathi or English.
+1. The customer explains the problem by voice, in any of 10 Indian languages or English.
 2. Talket asks follow-up questions and creates a ticket for the business.
-3. When the business marks the ticket resolved, Talket calls the customer back and asks if it is really fixed.
+3. When the business marks the ticket resolved, Talket calls the customer back in the browser and asks if it is really fixed.
 4. If the customer says yes, the ticket closes. If not, it opens again with a higher priority.
 
 ## What works today
@@ -28,7 +28,9 @@ This project is being built from 25 to 29 December 2026.
 - [x] Turn speech into text, including mixed Hindi and English
 - [x] Get a short, natural reply from the support agent
 - [x] Hear the reply in the customer's language
-- [ ] Remember the whole conversation
+- [x] Remember the whole conversation
+- [x] Speak 10 Indian languages: Hindi, Marathi, Bengali, Gujarati, Punjabi, Tamil, Telugu, Kannada, Malayalam and Odia
+- [x] Start as a guest, with no sign-up
 - [ ] Create and save tickets
 - [ ] Show real tickets on the admin dashboard (it has sample tickets for now)
 - [ ] Call the customer back and reopen unsolved tickets
@@ -39,7 +41,8 @@ This project is being built from 25 to 29 December 2026.
 | --- | --- | --- |
 | Saaras | `saaras:v4` | Turns the customer's speech into text and detects the language |
 | Sarvam 105B | `sarvam-105b-conversations` | Understands the problem and decides what to say next |
-| Bulbul | `bulbul:v4-flash` | Speaks the reply in Hindi, Marathi or English |
+| Bulbul | `bulbul:v4-flash` | Speaks the reply in Hindi, Marathi, Bengali, Gujarati, Kannada, Telugu and English |
+| Bulbul | `bulbul:v3` | Speaks the reply in Tamil, Malayalam, Odia and Punjabi |
 
 ```
 Customer speaks → Saaras → Sarvam 105B → Bulbul → Customer hears the reply
@@ -51,11 +54,11 @@ The browser never talks to Sarvam directly. Every request goes through the Expre
 
 - **Client:** React, TypeScript, Vite
 - **Server:** Node.js, Express, TypeScript
-- **Database (next step):** PostgreSQL with Drizzle
+- **Database:** PostgreSQL with Drizzle
 
 ## Run it on your computer
 
-You need [Node.js 22](https://nodejs.org) or newer and a [Sarvam API key](https://indus.sarvam.ai/key-management).
+You need [Node.js 22](https://nodejs.org) or newer, a [Sarvam API key](https://indus.sarvam.ai/key-management) and an empty PostgreSQL database.
 
 **1. Get the code**
 
@@ -75,7 +78,14 @@ Create a file named `.env` inside `server`:
 
 ```
 SARVAM_API_KEY=your_key_here
+DATABASE_URL=postgresql://user:password@host:5432/talket
 PORT=5000
+```
+
+Create the tables:
+
+```bash
+npx drizzle-kit migrate
 ```
 
 Start it:
@@ -101,10 +111,12 @@ Open the link that Vite shows, usually http://localhost:5173, and go to `/call`.
 | Method | Path | What it does |
 | --- | --- | --- |
 | `GET` | `/health` | Checks that the server is running |
+| `GET` | `/api/session` | Says whether this browser already has a user |
+| `POST` | `/api/session/guest` | Starts a guest, with no sign-up |
 | `POST` | `/api/voice/transcribe` | Audio in, text and language out |
-| `POST` | `/api/voice/talk` | Audio in, text, reply and spoken reply (base64 MP3) out |
+| `POST` | `/api/voice/talk` | Audio in; call ID, text, reply and spoken reply (base64 MP3) out |
 
-Both `POST` routes take the recording as a form file named `audio`, up to 10 MB.
+Both voice routes take the recording as a form file named `audio`, up to 10 MB. To continue a conversation, send the `callId` from the last `/talk` reply as a form field.
 
 ## Project structure
 

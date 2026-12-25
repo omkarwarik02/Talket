@@ -1,4 +1,5 @@
-import { Link, useLocation } from 'react-router'
+import { Link } from 'react-router'
+import { LANGUAGES } from '../languages'
 import Logo from './Logo'
 import './SiteFooter.css'
 
@@ -9,8 +10,6 @@ const SECTIONS = [
 ]
 
 function SiteFooter() {
-  const { pathname } = useLocation()
-
   return (
     <footer className="site-footer">
       <div className="site-footer__inner">
@@ -24,11 +23,7 @@ function SiteFooter() {
               <ul>
                 {SECTIONS.map(({ id, text }) => (
                   <li key={id}>
-                    {pathname === '/' ? (
-                      <a href={`#${id}`}>{text}</a>
-                    ) : (
-                      <Link to={`/#${id}`}>{text}</Link>
-                    )}
+                    <a href={`#${id}`}>{text}</a>
                   </li>
                 ))}
               </ul>
@@ -37,11 +32,7 @@ function SiteFooter() {
               <h2>Use Talket</h2>
               <ul>
                 <li>
-                  {pathname === '/' ? (
-                    <a href="#try">Record a message</a>
-                  ) : (
-                    <Link to="/call">Record a message</Link>
-                  )}
+                  <a href="#try">Record a message</a>
                 </li>
                 <li>
                   <Link to="/admin">Team dashboard</Link>
@@ -50,10 +41,12 @@ function SiteFooter() {
             </div>
             <div>
               <h2>Languages</h2>
-              <ul>
-                <li lang="hi">हिन्दी</li>
-                <li lang="mr">मराठी</li>
-                <li>English</li>
+              <ul className="site-footer__languages">
+                {LANGUAGES.map(({ lang, name }) => (
+                  <li key={lang} lang={lang}>
+                    {name}
+                  </li>
+                ))}
               </ul>
             </div>
           </nav>

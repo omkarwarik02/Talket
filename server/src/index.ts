@@ -1,5 +1,6 @@
 import express, { type ErrorRequestHandler } from "express";
 import multer from "multer";
+import sessionRoutes from "./routes/session.routes.js";
 import voiceRoutes from "./routes/voice.routes.js";
 
 const app = express();
@@ -9,6 +10,7 @@ app.get("/health", (_req, res) => {
     res.json({ status: "ok" });
 });
 
+app.use("/api/session", sessionRoutes);
 app.use("/api/voice", voiceRoutes);
 
 // Express recognises error handlers by their four arguments, and this one must

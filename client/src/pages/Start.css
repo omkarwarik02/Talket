@@ -1,0 +1,45 @@
+.start {
+  max-width: 420px;
+}
+
+.start button {
+  width: 100%;
+  min-height: 60px;
+  padding: 15px 20px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font: inherit;
+  font-weight: 560;
+  cursor: pointer;
+}
+
+.start__guest:hover {
+  background: var(--ink-hover);
+}
+
+.start button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.start .start__google {
+  margin-top: var(--space-4);
+  border-color: var(--line);
+  background: none;
+  color: var(--ink-soft);
+  cursor: default;
+}
+
+.start p {
+  margin-top: var(--space-1);
+  color: var(--ink-soft);
+  font-size: 17px;
+  text-align: center;
+}
+
+.start .start__error {
+  margin-top: var(--space-3);
+  color: var(--ink);
+}

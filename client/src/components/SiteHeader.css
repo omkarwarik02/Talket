@@ -61,9 +61,17 @@
   color: var(--ink);
 }
 
-.site-header__record {
+.site-header .site-header__start {
   justify-self: end;
-  padding: 12px 0 5px;
+  padding: 10px 20px 5px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-weight: 560;
+}
+
+.site-header .site-header__start:hover {
+  background: var(--ink-hover);
 }
 
 .site-header__menu {
@@ -206,14 +214,8 @@
     font-size: 21px;
   }
 
-  .site-header__record {
+  .site-header .site-header__start {
+    padding-inline: 16px;
     font-size: 16px;
-  }
-}
-
-/* The narrowest phones have no room for it; the hero's button is right below. */
-@media (max-width: 340px) {
-  .site-header__record {
-    display: none;
   }
 }

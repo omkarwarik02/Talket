@@ -32,7 +32,7 @@ function FlowDiagram() {
           <li>Sarvam AI writes a short reply.</li>
           <li>Sarvam AI turns the reply into speech.</li>
           <li>Talket’s server sends the written and spoken reply back to your browser.</li>
-          <li>Coming soon: a ticket for the team, and a call back to you.</li>
+          <li>Coming soon: a ticket with its priority and team, then Talket contacts you by voice once it’s fixed.</li>
         </ol>
       </figcaption>
 
@@ -50,7 +50,7 @@ function FlowDiagram() {
 
         <div className="flow__node flow__server">
           <strong>Talket’s server</strong>
-          <span>Passes each step on and doesn’t save your recording</span>
+          <span>Remembers the conversation as text and doesn’t save your recording</span>
         </div>
 
         <div className="flow__services">
@@ -70,7 +70,7 @@ function FlowDiagram() {
 
         <div className="flow__node flow__next">
           <strong>Coming soon</strong>
-          <span>A ticket for the team, and a call back to you</span>
+          <span>A ticket with its priority and team, then Talket contacts you by voice once it’s fixed</span>
         </div>
       </div>
     </figure>

@@ -6,31 +6,11 @@ import SiteHeader from '../components/SiteHeader'
 import TicketCard, { type TicketStatus } from '../components/TicketCard'
 import CrystalizedBall from '../components/reactbits/CrystalizedBall'
 import ScrollReveal from '../components/reactbits/ScrollReveal'
+import { LANGUAGES } from '../languages'
 import './Landing.css'
 
 // Brings the audio recorder with it, so the page can appear first.
 const CustomerCall = lazy(() => import('./CustomerCall'))
-
-const EXAMPLES = [
-  {
-    lang: 'hi',
-    name: 'हिन्दी',
-    customer: 'मेरा fridge दो दिन से ठंडा नहीं कर रहा है।',
-    agent: 'यह तो परेशानी वाली बात है। क्या मैं आपका नाम जान सकती हूँ?',
-  },
-  {
-    lang: 'mr',
-    name: 'मराठी',
-    customer: 'माझा fridge दोन दिवसांपासून थंड होत नाहीये.',
-    agent: 'हे त्रासदायक आहे. मला तुमचं नाव सांगता का?',
-  },
-  {
-    lang: 'en',
-    name: 'English',
-    customer: 'My fridge hasn’t been cooling for two days.',
-    agent: 'That sounds frustrating. May I have your name?',
-  },
-]
 
 const QUESTIONS = [
   {
@@ -39,7 +19,7 @@ const QUESTIONS = [
   },
   {
     question: 'Can I mix languages?',
-    answer: 'Yes. Use English words in Hindi or Marathi, just as you normally would.',
+    answer: 'Yes. Use English words in Hindi, Tamil or any other language, just as you normally would.',
   },
   {
     question: 'Am I talking to a person?',
@@ -48,7 +28,7 @@ const QUESTIONS = [
   {
     question: 'Where does my recording go?',
     answer:
-      'It stays in your browser until you send it. Talket then passes it to Sarvam AI, which writes and speaks the reply, and doesn’t save it on its own server.',
+      'It stays in your browser until you send it. Talket then passes it to Sarvam AI, which writes and speaks the reply. Talket doesn’t save the recording, but it does save the conversation as text so it remembers what you said.',
   },
 ]
 
@@ -90,7 +70,7 @@ function TicketStory() {
         <div>
           <h2>Closed only when you say so</h2>
           <div className="story__now" aria-live="polite">
-            {lang && <p>Talket calls and asks</p>}
+            {lang && <p>Talket contacts you by voice and asks</p>}
             <p className="story__text" lang={lang}>
               {text}
             </p>
@@ -121,6 +101,8 @@ function TicketStory() {
               customerId: 'CUS-2087',
               name: 'Asha',
               problem: 'Fridge not cooling',
+              priority: 'High',
+              team: 'Repairs',
               startedAt: '2 days ago',
               language: 'Hindi',
               status,
@@ -130,7 +112,7 @@ function TicketStory() {
           <p className="story__note">
             {status === 'Waiting for customer'
               ? 'Tear off the stub to say it’s fixed.'
-              : 'An example. Tickets and callbacks are coming soon.'}
+              : 'An example. Tickets and this follow-up are coming soon.'}
           </p>
         </div>
       </div>
@@ -139,7 +121,7 @@ function TicketStory() {
 }
 
 function Landing() {
-  const [example, setExample] = useState(EXAMPLES[0])
+  const [example, setExample] = useState(LANGUAGES[0])
 
   return (
     <div className="landing" id="top">
@@ -149,12 +131,12 @@ function Landing() {
         <section className="wrap hero">
           <div className="hero__intro">
             <h1>Customer care that answers in your language</h1>
-            <p>Say what’s wrong in Hindi, Marathi or English. Talket replies out loud.</p>
+            <p>Speak any of 10 Indian languages or English. Talket replies out loud.</p>
             <RecordButton>Record a message</RecordButton>
           </div>
           <div className="hero__stage">
             <div className="hero__picker" role="group" aria-label="Example language">
-              {EXAMPLES.map((option) => (
+              {LANGUAGES.map((option) => (
                 <button
                   key={option.lang}
                   type="button"
@@ -180,7 +162,7 @@ function Landing() {
           <div>
             <h2>Try it now</h2>
             <p>
-              Record a problem in Hindi, Marathi or English and hear Talket answer. Keep it under 30
+              Record a problem in your language and hear Talket answer in it. Keep it under 30
               seconds. Nothing is sent until you press “Send message”.
             </p>
           </div>
@@ -198,8 +180,8 @@ function Landing() {
             baseOpacity={0.25}
             wordAnimationEnd="center center"
           >
-            You tell Talket what’s wrong. The team fixes it. Then Talket calls you back to ask if
-            it’s really fixed.
+            You tell Talket what’s wrong. It creates a ticket and sets the priority. The team fixes
+            it. Then Talket contacts you by voice to ask if it’s really fixed.
           </ScrollReveal>
           <FlowDiagram />
         </section>

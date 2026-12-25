@@ -17,26 +17,53 @@ return {
 }
 }
 
+/** A woman's voice for each language. Bulbul v4 has none in the last four, so v3 speaks those. */
 const VOICES = {
-    "hi-IN": "ishita_enhi_customer",
-    "mr-IN": "ishita_mr_conversational",
-    "en-IN": "ishita_en_customer",
+    "hi-IN": { model: "bulbul:v4-flash", speaker: "ishita_enhi_customer" },
+    "mr-IN": { model: "bulbul:v4-flash", speaker: "ishita_mr_conversational" },
+    "en-IN": { model: "bulbul:v4-flash", speaker: "ishita_en_customer" },
+    "bn-IN": { model: "bulbul:v4-flash", speaker: "roopa_bn_conversational" },
+    "gu-IN": { model: "bulbul:v4-flash", speaker: "pooja_gu_customer" },
+    "kn-IN": { model: "bulbul:v4-flash", speaker: "chaitra_kn_conversation" },
+    "te-IN": { model: "bulbul:v4-flash", speaker: "kavitha_te_conversation" },
+    "ta-IN": { model: "bulbul:v3", speaker: "ishita" },
+    "ml-IN": { model: "bulbul:v3", speaker: "ishita" },
+    "od-IN": { model: "bulbul:v3", speaker: "ishita" },
+    "pa-IN": { model: "bulbul:v3", speaker: "ishita" },
 } as const;
 
 type SpokenLanguage = keyof typeof VOICES;
 
-function toSpokenLanguage(language: string | null): SpokenLanguage {
-    return language && language in VOICES ? (language as SpokenLanguage) : "hi-IN";
+const SCRIPTS: [RegExp, SpokenLanguage][] = [
+    [/\p{Script=Bengali}/u, "bn-IN"],
+    [/\p{Script=Gujarati}/u, "gu-IN"],
+    [/\p{Script=Kannada}/u, "kn-IN"],
+    [/\p{Script=Telugu}/u, "te-IN"],
+    [/\p{Script=Tamil}/u, "ta-IN"],
+    [/\p{Script=Malayalam}/u, "ml-IN"],
+    [/\p{Script=Oriya}/u, "od-IN"],
+    [/\p{Script=Gurmukhi}/u, "pa-IN"],
+];
+
+/**
+ * Picks the voice from the script the reply is written in, because a short message such as
+ * "ok" can be heard as another language. Hindi and Marathi share a script, so those two rely
+ * on the language that was heard.
+ */
+function toSpokenLanguage(text: string, heard: string | null): SpokenLanguage {
+    const match = SCRIPTS.find(([script]) => script.test(text));
+    if (match) return match[1];
+    if (/\p{Script=Devanagari}/u.test(text)) return heard === "mr-IN" ? "mr-IN" : "hi-IN";
+    return "en-IN";
 }
 
 export async function synthesizeSpeech(text: string, language: string | null) {
-    const spokenLanguage = toSpokenLanguage(language);
+    const spokenLanguage = toSpokenLanguage(text, language);
 
     const response = await client.textToSpeech.convert({
         text,
         language_code: spokenLanguage,
-        model: "bulbul:v4-flash",
-        speaker: VOICES[spokenLanguage],
+        ...VOICES[spokenLanguage],
         output_audio_codec: "mp3",
     });
 

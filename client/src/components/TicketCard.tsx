@@ -9,6 +9,8 @@ export interface Ticket {
   customerId: string
   name: string
   problem: string
+  priority: 'High' | 'Medium' | 'Low'
+  team: string
   startedAt: string
   language: string
   status: TicketStatus
@@ -16,14 +18,14 @@ export interface Ticket {
 
 /** While the ticket waits for the customer, tearing off its stub closes it. */
 function TicketCard({ ticket, onClose }: { ticket: Ticket; onClose: () => void }) {
-  const { id, customerId, name, problem, startedAt, language, status } = ticket
+  const { id, customerId, name, problem, priority, team, startedAt, language, status } = ticket
 
   return (
     <article className="ticket" aria-label={`Ticket ${id}`}>
       <TearTicket
         orientation="vertical"
         width={400}
-        height={490}
+        height={556}
         stubSize={124}
         radius={6}
         holes={20}
@@ -58,6 +60,14 @@ function TicketCard({ ticket, onClose }: { ticket: Ticket; onClose: () => void }
           </p>
           <h3>{problem}</h3>
           <dl>
+            <div>
+              <dt>Priority</dt>
+              <dd>{priority}</dd>
+            </div>
+            <div>
+              <dt>Team</dt>
+              <dd>{team}</dd>
+            </div>
             <div>
               <dt>Customer</dt>
               <dd>{name}</dd>

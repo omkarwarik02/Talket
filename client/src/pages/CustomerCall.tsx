@@ -40,6 +40,7 @@ const formatTime = (total: number) =>
 function CustomerCall() {
   const waveformRef = useRef<HTMLDivElement>(null)
   const mainButtonRef = useRef<HTMLButtonElement>(null)
+  const replyAudioRef = useRef<HTMLAudioElement>(null)
   const recorder = useRecorder(waveformRef)
   const talk = useTalk()
   const { status, seconds, duration, isPlaying, recording, error } = recorder
@@ -63,6 +64,19 @@ function CustomerCall() {
     // Don't let the recording play over the reply.
     if (isPlaying) recorder.togglePlay()
     talk.send(recording)
+  }
+
+  const recordAgain = () => {
+    recorder.reset()
+    talk.nextMessage()
+    mainButtonRef.current?.focus()
+  }
+
+  const answer = () => {
+    // Don't let the microphone pick up Talket's voice.
+    replyAudioRef.current?.pause()
+    recordAgain()
+    recorder.start()
   }
 
   const startOver = () => {
@@ -113,10 +127,16 @@ function CustomerCall() {
                 {status === 'paused' ? 'Resume' : 'Pause'}
               </button>
             )}
-            {status === 'recorded' && (
-              <button type="button" className="text-button" onClick={startOver}>
-                Start over
+            {status === 'recorded' && talk.callId && talk.status !== 'success' ? (
+              <button type="button" className="text-button" onClick={recordAgain}>
+                Record again
               </button>
+            ) : (
+              (status === 'recorded' || (status === 'idle' && talk.callId)) && (
+                <button type="button" className="text-button" onClick={startOver}>
+                  Start over
+                </button>
+              )
             )}
           </div>
 
@@ -206,10 +226,16 @@ function CustomerCall() {
               <p className="reply__customer">{talk.result.text}</p>
               <p className="reply__who" lang="en">Talket replied</p>
               <p className="reply__agent">{talk.result.reply}</p>
-              <audio src={talk.result.audioUrl} controls autoPlay aria-label="Talket’s reply" />
+              <audio ref={replyAudioRef} src={talk.result.audioUrl} controls autoPlay aria-label="Talket’s reply" />
             </div>
           )}
         </div>
+
+        {talk.status === 'success' && (
+          <button type="button" className="send-button" onClick={answer}>
+            Reply to Talket
+          </button>
+        )}
       </SpotlightCard>
     </div>
   )

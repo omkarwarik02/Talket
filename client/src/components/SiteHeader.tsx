@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { Link } from 'react-router'
 import Logo from './Logo'
 import './SiteHeader.css'
 
@@ -7,7 +8,7 @@ const LINKS = [
   { id: 'ticket', en: 'Your ticket', hi: 'आपका टिकट', mr: 'तुमचं तिकीट' },
   { id: 'questions', en: 'Questions', hi: 'सवाल', mr: 'प्रश्न' },
 ]
-const RECORD = { en: 'Record a message', hi: 'मैसेज रिकॉर्ड करें', mr: 'मेसेज रेकॉर्ड करा' }
+const START = { en: 'Get started', hi: 'शुरू करें', mr: 'सुरू करा' }
 
 type NavLanguage = 'hi' | 'mr'
 
@@ -105,9 +106,9 @@ function SiteHeader({ lang }: { lang: NavLanguage }) {
             </a>
           ))}
         </nav>
-        <a className="site-header__record" href="#try">
-          <Roll text={RECORD} lang={lang} order={LINKS.length + 1} />
-        </a>
+        <Link className="site-header__start" to="/start">
+          <Roll text={START} lang={lang} order={LINKS.length + 1} />
+        </Link>
       </div>
     </header>
   )

@@ -15,6 +15,8 @@ export function useTalk() {
   const [status, setStatus] = useState<TalkStatus>('idle')
   const [result, setResult] = useState<TalkResult | null>(null)
   const [error, setError] = useState<string | null>(null)
+  /** Set after the first reply, until the customer starts over. */
+  const [callId, setCallId] = useState<string | null>(null)
 
   useEffect(() => () => requestRef.current?.abort(), [])
 
@@ -29,8 +31,9 @@ export function useTalk() {
     setError(null)
 
     try {
-      const { audio, ...rest } = await sendTalk(blob, extension, request.signal)
+      const { audio, ...rest } = await sendTalk(blob, extension, callId, request.signal)
       if (request.signal.aborted) return
+      setCallId(rest.callId)
       setResult({ ...rest, audioUrl: `data:audio/mpeg;base64,${audio}` })
       setStatus('success')
     } catch (cause) {
@@ -42,14 +45,21 @@ export function useTalk() {
       )
       setStatus('error')
     }
-  }, [])
+  }, [callId])
 
-  const reset = useCallback(() => {
+  /** Gets ready for another message in the same conversation. */
+  const nextMessage = useCallback(() => {
     requestRef.current?.abort()
     setStatus('idle')
-    setResult(null)
     setError(null)
   }, [])
 
-  return { status, result, error, send, reset }
+  /** Forgets the conversation. */
+  const reset = useCallback(() => {
+    nextMessage()
+    setResult(null)
+    setCallId(null)
+  }, [nextMessage])
+
+  return { status, result, error, callId, send, nextMessage, reset }
 }

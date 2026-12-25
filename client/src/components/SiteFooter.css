@@ -87,3 +87,17 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+.site-footer nav .site-footer__languages {
+  display: grid;
+  grid-template-rows: repeat(6, auto);
+  grid-auto-flow: column;
+  justify-content: start;
+  column-gap: var(--space-3);
+}
+
+@media (min-width: 900px) {
+  .site-footer nav {
+    grid-template-columns: 1fr 1fr auto;
+  }
+}
