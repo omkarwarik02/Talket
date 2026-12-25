@@ -1,10 +1,20 @@
 import type { Request } from "express";
-import { rateLimit } from "express-rate-limit";
+import { ipKeyGenerator, rateLimit } from "express-rate-limit";
 import { currentUserId } from "../controllers/session.controller.js";
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
+
+/**
+ * Some hosts put the visitor's IP address in a header of their own. Set this only on such a
+ * host, because anywhere else visitors could send the header themselves.
+ */
+const IP_HEADER = process.env.CLIENT_IP_HEADER;
+
+function visitorIp(req: Request) {
+    return ipKeyGenerator((IP_HEADER && req.get(IP_HEADER)) || req.ip || "unknown");
+}
 
 /** Counts requests for each IP address, unless `options` says otherwise. The counts start again when the server restarts. */
 function limit(windowMs: number, max: number, error: string, options: Parameters<typeof rateLimit>[0] = {}) {
@@ -14,6 +24,7 @@ function limit(windowMs: number, max: number, error: string, options: Parameters
         message: { error },
         standardHeaders: "draft-8",
         legacyHeaders: false,
+        keyGenerator: visitorIp,
         ...options,
     });
 }

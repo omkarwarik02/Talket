@@ -1,9 +1,11 @@
 import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router'
+import ErrorBoundary from './components/ErrorBoundary'
 import PageShell from './components/PageShell'
 import SmoothScroll from './components/SmoothScroll'
 import AdminDashboard from './pages/AdminDashboard'
 import Landing from './pages/Landing'
+import Privacy from './pages/Privacy'
 import Start from './pages/Start'
 
 // Brings the audio recorder with it, so it loads only when someone opens it.
@@ -12,7 +14,9 @@ const CustomerCall = lazy(() => import('./pages/CustomerCall'))
 function App() {
   return (
     <>
-      <SmoothScroll />
+      <ErrorBoundary fallback={null}>
+        <SmoothScroll />
+      </ErrorBoundary>
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/start" element={<Start />} />
@@ -31,6 +35,7 @@ function App() {
           }
         />
         <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/privacy" element={<Privacy />} />
         <Route
           path="*"
           element={

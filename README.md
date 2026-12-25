@@ -124,31 +124,36 @@ cd server
 npx drizzle-kit migrate
 ```
 
-**2. Create a web service** from this repository, with these settings:
+**2. Create the app** on DigitalOcean App Platform from this repository. It should find one web service. Check these settings:
 
 | Setting | Value |
 | --- | --- |
-| Main folder | The top of the repository |
-| Node.js version | 22.9 or newer |
-| Build command | `npm run build` |
-| Start command | `npm start` |
-| Health check | `/health` |
-| Copies running | 1, because the limits are counted in memory |
+| Resource type | Web service, not static site |
+| Source directory | `/` |
+| Build command | Empty. DigitalOcean runs `npm run build` by itself |
+| Run command | `npm start` |
+| HTTP port | `8080` |
+| HTTP route | `/` |
+| Containers | 1, because the limits are counted in memory |
 
-**3. Add the environment variables** in the host's settings. Don't upload a `.env` file.
+**3. Add the environment variables** in the app's settings, and encrypt the secret ones. Don't upload a `.env` file.
 
-| Name | Value |
-| --- | --- |
-| `SARVAM_API_KEY` | Your Sarvam key |
-| `DATABASE_URL` | The database's address |
-| `APP_URL` | The website's address, such as `https://talket.example.com` |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Only for Google sign-in |
+| Name | Value | Encrypt |
+| --- | --- | --- |
+| `SARVAM_API_KEY` | Your Sarvam key | Yes |
+| `DATABASE_URL` | The database's address | Yes |
+| `GOOGLE_CLIENT_ID` | Only for Google sign-in | No |
+| `GOOGLE_CLIENT_SECRET` | Only for Google sign-in | Yes |
+| `CLIENT_IP_HEADER` | `do-connecting-ip` | No |
+| `APP_URL` | The website's address, starting with `https://` | No |
 
-The host sets `PORT` itself. `APP_URL` has to start with `https://`: it keeps the login cookie on secure connections, and it is where Google sends people back to.
+DigitalOcean sets `PORT` itself. It shows the website's address after the first deploy, so add `APP_URL` then and deploy again. `APP_URL` keeps the login cookie on secure connections, and it is where Google sends people back to.
 
 **4. Allow the address in Google.** In Google Cloud, add `https://your-address/api/session/google/callback` to the OAuth client's redirect addresses, then publish the app so that anyone can sign in.
 
-**5. Check the visitor limits.** The server expects exactly one proxy in front of it. Send a voice message on Wi-Fi, then one from a phone on mobile data. In the browser's network tab, the `RateLimit` header of each first message should show `r=9`. If the second one shows `r=8`, the host uses more proxies: change the number in `app.set("trust proxy", 1)` in `server/src/index.ts`.
+**5. Check the visitor limits.** Send a voice message on Wi-Fi, then one from a different network, such as mobile data, within a minute. In the browser's network tab, the `RateLimit` header of each should start with `"10-in-1min"; r=9`. If the second one shows `r=8`, the server is counting both as one visitor.
+
+On another host, use Node.js 24 with `npm run build` and `npm start`. Leave `CLIENT_IP_HEADER` out unless the host's documentation names such a header. Without it, the server expects exactly one proxy in front of it.
 
 To try the same build on your computer, run `npm run build` and `npm start` in the main folder, then open http://localhost:5000. Google sign-in goes to `APP_URL`, so it still opens the development address.
 

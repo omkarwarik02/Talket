@@ -26,6 +26,9 @@ function SiteFooter() {
                     <a href={`#${id}`}>{text}</a>
                   </li>
                 ))}
+                <li>
+                  <Link to="/privacy">Privacy</Link>
+                </li>
               </ul>
             </div>
             <div>

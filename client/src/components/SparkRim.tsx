@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import ErrorBoundary from './ErrorBoundary'
 import './SparkRim.css'
 
 /** How far the glow reaches past the button. Matches the inset in SparkRim.css. */
@@ -60,8 +61,7 @@ const createSparks = (width: number, height: number) => {
   return sparks
 }
 
-/** The hero ball's crackling edge and sparks, fitted to the button it sits in. */
-function SparkRim({ active = false }: { active?: boolean }) {
+function SparkCanvas({ active = false }: { active?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const activeRef = useRef(active)
 
@@ -186,6 +186,15 @@ function SparkRim({ active = false }: { active?: boolean }) {
   }, [])
 
   return <canvas ref={canvasRef} className="spark-rim" aria-hidden="true" />
+}
+
+/** The hero ball's crackling edge and sparks, fitted to the button it sits in. */
+function SparkRim({ active = false }: { active?: boolean }) {
+  return (
+    <ErrorBoundary fallback={<span className="spark-rim-still" />}>
+      <SparkCanvas active={active} />
+    </ErrorBoundary>
+  )
 }
 
 export default SparkRim

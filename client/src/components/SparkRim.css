@@ -8,3 +8,13 @@
   color: var(--ink);
   pointer-events: none;
 }
+
+/* A plain edge, if the sparks can't be drawn. */
+.spark-rim-still {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border: 2px solid var(--ink);
+  border-radius: inherit;
+  pointer-events: none;
+}

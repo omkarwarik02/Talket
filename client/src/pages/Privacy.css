@@ -1,0 +1,41 @@
+.privacy {
+  max-width: 62ch;
+}
+
+.privacy h2 {
+  margin: var(--space-5) 0 var(--space-1);
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.privacy p + p,
+.privacy ul + p {
+  margin-top: var(--space-2);
+}
+
+.privacy ul {
+  margin: var(--space-1) 0 0;
+  padding-left: 1.2em;
+}
+
+.privacy li {
+  padding: 3px 0;
+}
+
+.privacy a {
+  color: inherit;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
+
+.privacy a:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.privacy .privacy__date {
+  margin-top: var(--space-5);
+  color: var(--ink-soft);
+}

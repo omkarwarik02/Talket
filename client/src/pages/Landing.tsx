@@ -1,8 +1,10 @@
 import { lazy, Suspense, useRef, useState } from 'react'
+import ErrorBoundary from '../components/ErrorBoundary'
 import FlowDiagram from '../components/FlowDiagram'
 import RecordButton from '../components/RecordButton'
 import SiteFooter from '../components/SiteFooter'
 import SiteHeader from '../components/SiteHeader'
+import StillBall from '../components/StillBall'
 import TicketCard, { type TicketStatus } from '../components/TicketCard'
 import CrystalizedBall from '../components/reactbits/CrystalizedBall'
 import ScrollReveal from '../components/reactbits/ScrollReveal'
@@ -120,6 +122,11 @@ function TicketStory() {
   )
 }
 
+const HOW_IT_WORKS =
+  'You tell Talket what’s wrong. It creates a ticket and sets the priority. The team fixes it. Then Talket contacts you by voice to ask if it’s really fixed.'
+
+const BALL_SIZE = 0.8
+
 function Landing() {
   const [example, setExample] = useState(LANGUAGES[0])
 
@@ -151,7 +158,15 @@ function Landing() {
             <p className="bubble bubble--customer" lang={example.lang}>
               {example.customer}
             </p>
-            <CrystalizedBall className="hero__ball" preset="eclipse" size={0.8} />
+            <ErrorBoundary
+              fallback={
+                <div className="hero__ball crystalized-ball">
+                  <StillBall size={BALL_SIZE} />
+                </div>
+              }
+            >
+              <CrystalizedBall className="hero__ball" preset="eclipse" size={BALL_SIZE} />
+            </ErrorBoundary>
             <p className="bubble bubble--agent" lang={example.lang} aria-live="polite">
               {example.agent}
             </p>
@@ -174,15 +189,22 @@ function Landing() {
         </section>
 
         <section className="wrap how" id="how">
-          <ScrollReveal
-            enableBlur={false}
-            baseRotation={0}
-            baseOpacity={0.25}
-            wordAnimationEnd="center center"
+          <ErrorBoundary
+            fallback={
+              <h2 className="scroll-reveal">
+                <span className="scroll-reveal-text">{HOW_IT_WORKS}</span>
+              </h2>
+            }
           >
-            You tell Talket what’s wrong. It creates a ticket and sets the priority. The team fixes
-            it. Then Talket contacts you by voice to ask if it’s really fixed.
-          </ScrollReveal>
+            <ScrollReveal
+              enableBlur={false}
+              baseRotation={0}
+              baseOpacity={0.25}
+              wordAnimationEnd="center center"
+            >
+              {HOW_IT_WORKS}
+            </ScrollReveal>
+          </ErrorBoundary>
           <FlowDiagram />
         </section>
 

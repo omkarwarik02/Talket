@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
+import ErrorBoundary from '../components/ErrorBoundary'
 import Counter from '../components/reactbits/Counter/Counter'
 import Magnet from '../components/reactbits/Magnet/Magnet'
 import SpotlightCard from '../components/reactbits/SpotlightCard/SpotlightCard'
@@ -149,9 +150,11 @@ function CustomerCall() {
             <div className="recorder__time">
               <div role="timer" aria-label={formatTime(seconds)}>
                 <span className="recorder__digits" aria-hidden="true">
-                  <Counter value={Math.floor(seconds / 60)} minDigits={2} fontSize="inherit" intro={false} />
-                  <span>:</span>
-                  <Counter value={seconds % 60} minDigits={2} fontSize="inherit" intro={false} />
+                  <ErrorBoundary fallback={formatTime(seconds)}>
+                    <Counter value={Math.floor(seconds / 60)} minDigits={2} fontSize="inherit" intro={false} />
+                    <span>:</span>
+                    <Counter value={seconds % 60} minDigits={2} fontSize="inherit" intro={false} />
+                  </ErrorBoundary>
                 </span>
               </div>
               {status === 'recorded' && !hasReplied && duration > 0 && (

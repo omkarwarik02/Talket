@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Renderer, Program, Mesh, Triangle, Geometry, RenderTarget, Texture } from 'ogl';
 
+import StillBall from '../StillBall';
 import './CrystalizedBall.css';
 
 type Preset = 'plasma' | 'aurora' | 'nebula' | 'ember' | 'frost' | 'solar' | 'eclipse' | 'abyss';
@@ -930,6 +931,10 @@ const CrystalizedBall = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const settingsRef = useRef<Settings | null>(null);
   const wakeRef = useRef<(() => void) | null>(null);
+  // True while the ball can't be animated: no WebGL, a failed setup or a lost context.
+  const [isStill, setIsStill] = useState(false);
+  // Goes up when the browser gives a lost context back, to set everything up again.
+  const [attempt, setAttempt] = useState(0);
 
   const base = BALL_PRESETS[preset] || BALL_PRESETS.plasma;
   const pick = <K extends keyof PresetValues>(value: PresetValues[K] | undefined, key: K): PresetValues[K] =>
@@ -972,12 +977,27 @@ const CrystalizedBall = ({
     const container = containerRef.current;
     if (!container) return undefined;
 
+    try {
+      return setUp(container);
+    } catch (error) {
+      console.warn('The ball is shown without animation:', error);
+      container.querySelectorAll('canvas').forEach(canvas => {
+        canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
+        canvas.remove();
+      });
+      setIsStill(true);
+      return undefined;
+    }
+  }, [attempt]);
+
+  /** Starts the animation and returns its cleanup. Throws if WebGL is missing or refuses. */
+  function setUp(container: HTMLDivElement) {
     const renderer = new Renderer({ alpha: true, premultipliedAlpha: true, antialias: false, depth: false });
     const gl = renderer.gl;
     const gl2 = gl as unknown as WebGL2RenderingContext;
     if (!renderer.isWebgl2) {
       gl.getExtension('WEBGL_lose_context')?.loseContext();
-      return undefined;
+      throw new Error('WebGL 2 is not available');
     }
     const canvas = gl.canvas;
     canvas.style.display = 'block';
@@ -1137,6 +1157,10 @@ const CrystalizedBall = ({
       })
     });
 
+    for (const { program } of [fieldMesh.program, dustProgram, stirMesh?.program, compositeMesh.program].filter(p => !!p)) {
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error('A shader did not compile');
+    }
+
     const disposeTarget = (target: RenderTarget | null) => {
       if (!target) return;
       gl.deleteFramebuffer(target.buffer);
@@ -1270,7 +1294,35 @@ const CrystalizedBall = ({
       });
     };
 
+    /** Stops drawing and shows the still ball instead. */
+    const halt = () => {
+      alive = false;
+      cancelAnimationFrame(raf);
+      canvas.style.display = 'none';
+      setIsStill(true);
+    };
+
+    const onContextLost = (e: Event) => {
+      e.preventDefault(); // asks the browser to give the context back
+      halt();
+    };
+
+    const onContextRestored = () => {
+      setIsStill(false);
+      setAttempt(count => count + 1);
+    };
+
+    // React can't catch an error in an animation frame.
     const frame = (now: number) => {
+      try {
+        draw(now);
+      } catch (error) {
+        console.warn('The ball stopped animating:', error);
+        halt();
+      }
+    };
+
+    const draw = (now: number) => {
       raf = 0;
       if (resizePending) {
         resizePending = false;
@@ -1520,6 +1572,8 @@ const CrystalizedBall = ({
       if (!document.hidden) start();
     };
 
+    canvas.addEventListener('webglcontextlost', onContextLost);
+    canvas.addEventListener('webglcontextrestored', onContextRestored);
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
     window.addEventListener('pointerout', onPointerOut, { passive: true });
@@ -1544,6 +1598,8 @@ const CrystalizedBall = ({
       cancelAnimationFrame(raf);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointerout', onPointerOut);
@@ -1556,9 +1612,13 @@ const CrystalizedBall = ({
       gl.getExtension('WEBGL_lose_context')?.loseContext();
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
     };
-  }, []);
+  }
 
-  return <div ref={containerRef} className={`crystalized-ball ${className}`.trim()} style={style} />;
+  return (
+    <div ref={containerRef} className={`crystalized-ball ${className}`.trim()} style={style}>
+      {isStill && <StillBall size={size} color={tint} />}
+    </div>
+  );
 };
 
 export default CrystalizedBall;
