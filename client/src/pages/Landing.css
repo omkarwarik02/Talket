@@ -1,0 +1,163 @@
+/* Phone first: the ring takes the upper part, the text sits below it. */
+.landing {
+  overflow-x: clip;
+}
+
+.landing a:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+
+/* The font sits high in its line, so buttons get extra space above the text. */
+.button {
+  box-sizing: border-box;
+  display: inline-block;
+  padding: 16px 26px 12px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+
+.button:hover {
+  background: var(--accent-strong);
+}
+
+.button--quiet {
+  border-color: #5d6d65;
+  background: transparent;
+  color: var(--ink);
+}
+
+.button--quiet:hover {
+  border-color: var(--ink);
+  background: transparent;
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  padding: 20px;
+  /* The one light in the room, from the upper left like the ring's. */
+  background: radial-gradient(110% 90% at 16% 4%, #1c2a25 0%, transparent 62%) var(--bg);
+}
+
+.hero__brand {
+  position: relative;
+  z-index: 1;
+  font: 750 24px/1.2 var(--font-heading);
+  letter-spacing: -0.03em;
+}
+
+.hero__stage {
+  position: relative;
+  flex: 1;
+  min-height: 300px;
+  margin-inline: -20px;
+}
+
+.hero__behind {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+
+.hero__word {
+  margin: 0;
+  /* Scales with the ring, which is fitted to the same box. See useFraming. */
+  font: 800 24vw / 0.86 var(--font-heading);
+  font-size: min(20.6cqw, 16.4cqh);
+  font-stretch: 112%;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  translate: 0.5em;
+}
+
+.hero__word span {
+  display: block;
+}
+
+.hero__foot {
+  position: relative;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.hero__text > p:first-child {
+  max-width: 18ch;
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.hero__text > p:last-child {
+  max-width: 44ch;
+  margin-top: 10px;
+  color: var(--ink-soft);
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.hero__actions {
+  display: grid;
+  gap: 10px;
+}
+
+@media (min-width: 700px) and (min-aspect-ratio: 1/1) {
+  .hero {
+    padding: 28px clamp(28px, 3.4vw, 64px) 36px;
+  }
+
+  .hero__brand {
+    font-size: 28px;
+  }
+
+  /* Behind everything, so the ring can use the whole screen. */
+  .hero__stage {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+  }
+
+  .hero__word {
+    /* The space between the words is where the ring passes. See useFraming. */
+    font-size: min(11.4vw, 18.24svh);
+    font-stretch: 125%;
+    word-spacing: 0.67em;
+    translate: -0.12em -0.12em;
+  }
+
+  .hero__word span {
+    display: inline;
+  }
+
+  .hero__foot {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    margin-top: auto;
+  }
+
+  .hero__text > p:first-child {
+    font-size: clamp(24px, 2vw, 32px);
+  }
+
+  .hero__actions {
+    display: flex;
+  }
+}

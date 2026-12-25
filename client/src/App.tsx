@@ -1,7 +1,40 @@
-import CustomerCall from './pages/CustomerCall'
+import { lazy, Suspense } from 'react'
+import { Route, Routes } from 'react-router'
+import PageShell from './components/PageShell'
+import AdminDashboard from './pages/AdminDashboard'
+import Landing from './pages/Landing'
+
+// Brings the audio recorder with it, so it loads only when someone opens it.
+const CustomerCall = lazy(() => import('./pages/CustomerCall'))
 
 function App() {
-  return <CustomerCall />
+  return (
+    <Routes>
+      <Route path="/" element={<Landing />} />
+      <Route
+        path="/call"
+        element={
+          <PageShell
+            title="Tell us what’s wrong"
+            intro="Record your problem in Hindi, Marathi or English. Talket replies in the same language."
+          >
+            <Suspense fallback={<p role="status">Opening the recorder…</p>}>
+              <CustomerCall />
+            </Suspense>
+          </PageShell>
+        }
+      />
+      <Route path="/admin" element={<AdminDashboard />} />
+      <Route
+        path="*"
+        element={
+          <PageShell title="This page doesn’t exist" intro="Use the Talket link above to go back to the start.">
+            {null}
+          </PageShell>
+        }
+      />
+    </Routes>
+  )
 }
 
 export default App

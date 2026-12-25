@@ -1,0 +1,15 @@
+.wave {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 56px;
+  overflow: hidden;
+}
+
+.wave span {
+  flex: 1 1 0;
+  min-width: 2px;
+  height: var(--h);
+  border-radius: 9px;
+  background: currentColor;
+}

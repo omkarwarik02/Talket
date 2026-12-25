@@ -1,26 +1,46 @@
 :root {
-  --bg: #e9efea;
-  --card: #fff;
-  --ink: #14241d;
-  --ink-soft: #50625a;
-  --line: #c9d4cd;
-  --accent: #1c6b52;
-  --accent-strong: #14523f;
-  --record: #d13f2a;
-  --record-strong: #b23220;
-  --wave: #9fb3a8;
-  --wave-played: #1c6b52;
-  --error-bg: #fbe9e5;
-  --error-ink: #7d2114;
+  --bg: #0b1210;
+  --card: #141d1a;
+  --ink: #f1efe7;
+  --ink-soft: #a9b5ae;
+  --line: #2f3c36;
+  --accent: #f1efe7;
+  --accent-strong: #cfcdc4;
+  --on-accent: #0b1210;
 
-  font: 16px/1.5 'Segoe UI Variable Text', system-ui, 'Segoe UI', Roboto, sans-serif;
-  color-scheme: light;
+  --font-heading: 'Archivo Variable', 'Anek Devanagari Variable', system-ui, sans-serif;
+
+  /* Every margin, padding and gap comes from this scale. */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-5: 48px;
+  --space-6: 64px;
+  --space-7: 96px;
+  /* Between sections, between a heading and its content, and inside panels. */
+  --space-section: clamp(80px, 10vw, 144px);
+  --space-content: clamp(40px, 4.5vw, 64px);
+  --space-panel: clamp(24px, 3vw, 40px);
+
+  --wave: #6f7f77;
+  --wave-played: #f1efe7;
+
+  font: 400 18px/1.5 'Anek Devanagari Variable', 'Nirmala UI', system-ui, sans-serif;
+  color-scheme: dark;
   color: var(--ink);
   background: var(--bg);
+  scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
 }
 
 body,
 p {
   margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+  }
 }

@@ -1,0 +1,44 @@
+/* Black and white only. In conversations the customer is solid white and
+   Talket is black with a white outline. */
+:root {
+  --bg: #000;
+  --card: #161616;
+  --ink: #fff;
+  --ink-soft: #b3b3b3;
+  --line: #3d3d3d;
+  --on-ink: #000;
+  --ink-hover: #d4d4d4;
+  /* Every margin, padding and gap comes from this scale. */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-5: 48px;
+  --space-6: 64px;
+  --space-7: 96px;
+  /* Between sections, between a heading and its content, and inside panels. */
+  --space-section: clamp(80px, 10vw, 144px);
+  --space-content: clamp(40px, 4.5vw, 64px);
+  --space-panel: clamp(24px, 3vw, 40px);
+
+  --wave: #858585;
+  --wave-played: #fff;
+
+  font: 400 18px/1.5 'Anek Devanagari Variable', 'Nirmala UI', system-ui, sans-serif;
+  color-scheme: dark;
+  color: var(--ink);
+  background: var(--bg);
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+}
+
+body,
+p {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+  }
+}

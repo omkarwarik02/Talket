@@ -1,0 +1,291 @@
+.recorder.spotlight-card {
+  background-color: var(--card);
+  padding: var(--space-panel);
+  border-radius: 20px;
+}
+
+.recorder__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.recorder__status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--ink-soft);
+}
+
+.recorder__dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--wave);
+}
+
+[data-status='recording'] .recorder__dot {
+  background: var(--ink);
+  animation: recorder-pulse 1.4s ease-in-out infinite;
+}
+
+[data-status='recorded'] .recorder__dot {
+  background: var(--ink);
+}
+
+@keyframes recorder-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.recorder__time {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+
+.recorder__digits {
+  display: inline-flex;
+  align-items: baseline;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.recorder__duration {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.recorder__wave {
+  position: relative;
+  height: 112px;
+  margin: var(--space-4) 0;
+}
+
+/* Resting line, shown until there is audio to draw. */
+.recorder__wave::before {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 1.5px) 0 auto;
+  height: 3px;
+  background: repeating-linear-gradient(90deg, var(--wave) 0 3px, transparent 3px 6px);
+}
+
+[data-status='recording'] .recorder__wave::before,
+[data-status='paused'] .recorder__wave::before,
+[data-status='stopping'] .recorder__wave::before,
+[data-status='recorded'] .recorder__wave::before {
+  content: none;
+}
+
+.recorder__controls {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.recorder__side {
+  display: flex;
+  /* Lines the side buttons up with the disc, not the disc plus its label. */
+  padding-bottom: 35px;
+}
+
+.recorder__side:last-child {
+  justify-content: flex-end;
+}
+
+.main-button {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  min-width: 80px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.main-button__disc {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--on-ink);
+  transition: background-color 0.2s, transform 0.15s;
+}
+
+.main-button__disc svg {
+  width: 32px;
+  height: 32px;
+}
+
+.main-button:hover .main-button__disc {
+  background: var(--ink-hover);
+}
+
+[data-status='recorded'] .main-button__disc {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+[data-status='recorded'] .main-button:hover .main-button__disc {
+  background: var(--ink-hover);
+}
+
+.main-button:active .main-button__disc {
+  transform: scale(0.95);
+}
+
+.main-button[aria-disabled='true'] {
+  cursor: progress;
+  opacity: 0.55;
+}
+
+.main-button:focus-visible {
+  outline: none;
+}
+
+.main-button:focus-visible .main-button__disc,
+.text-button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.text-button {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 9px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 550;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.text-button:hover {
+  border-color: var(--ink-soft);
+}
+
+.recorder__mic {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+  color: var(--ink-soft);
+}
+
+.recorder__mic select {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  text-overflow: ellipsis;
+}
+
+.recorder__mic select:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.recorder__error {
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: 10px;
+  border: 2px solid var(--ink);
+  font-weight: 600;
+}
+
+.send-button {
+  width: 100%;
+  min-height: 52px;
+  margin-top: var(--space-3);
+  padding: 12px 20px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.send-button:hover {
+  background: var(--ink-hover);
+}
+
+.send-button[aria-disabled='true'] {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.reply {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.reply__who {
+  color: var(--ink-soft);
+  font-size: 16px;
+}
+
+.reply__customer,
+.reply__agent {
+  margin-bottom: var(--space-3);
+  font-size: 22px;
+  line-height: 1.35;
+}
+
+.reply__customer {
+  color: var(--ink-soft);
+}
+
+.reply__agent {
+  color: var(--ink);
+}
+
+.reply audio {
+  display: block;
+  width: 100%;
+}
+
+@media (max-width: 420px) {
+  .recorder__controls {
+    gap: var(--space-1);
+  }
+
+  .text-button {
+    padding-inline: 8px;
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recorder__dot {
+    animation: none !important;
+  }
+}

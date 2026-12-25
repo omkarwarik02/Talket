@@ -3,7 +3,11 @@ import Counter from '../components/reactbits/Counter/Counter'
 import Magnet from '../components/reactbits/Magnet/Magnet'
 import SpotlightCard from '../components/reactbits/SpotlightCard/SpotlightCard'
 import { useRecorder, type RecorderStatus } from '../hooks/useRecorder'
+import { useTalk } from '../hooks/useTalk'
 import './CustomerCall.css'
+
+// Sarvam's transcription endpoint rejects longer audio.
+const MAX_SECONDS = 30
 
 const STATUS_TEXT: Record<RecorderStatus, string> = {
   idle: 'Ready to record',
@@ -36,10 +40,12 @@ function CustomerCall() {
   const waveformRef = useRef<HTMLDivElement>(null)
   const mainButtonRef = useRef<HTMLButtonElement>(null)
   const recorder = useRecorder(waveformRef)
+  const talk = useTalk()
   const { status, seconds, duration, isPlaying, recording, error } = recorder
 
   const isCapturing = status === 'recording' || status === 'paused'
   const isBusy = status === 'requesting' || status === 'stopping'
+  const isTooLong = isCapturing ? seconds >= MAX_SECONDS : duration >= MAX_SECONDS
 
   const main = isCapturing
     ? { label: 'Stop', icon: 'stop' as const, action: recorder.stop }
@@ -51,29 +57,27 @@ function CustomerCall() {
         }
       : { label: 'Record', icon: 'mic' as const, action: recorder.start }
 
+  const sendMessage = () => {
+    if (!recording || talk.status === 'sending') return
+    // Don't let the recording play over the reply.
+    if (isPlaying) recorder.togglePlay()
+    talk.send(recording)
+  }
+
   const startOver = () => {
     recorder.reset()
+    talk.reset()
     mainButtonRef.current?.focus()
   }
 
   return (
-    <main className="call">
-      <p className="call__brand">Talket</p>
-
-      <header className="call__intro">
-        <h1>Tell us what happened</h1>
-        <p>
-          Record a message in your own words. You can pause, listen back and
-          start over.
-        </p>
-      </header>
-
+    <div className="call">
       <SpotlightCard
         className="recorder"
-        theme="light"
-        spotlightColor="#1c6b52"
+        theme="dark"
+        spotlightColor="#f1efe7"
         spotlightSize={320}
-        intensity={0.4}
+        intensity={0.12}
         data-status={status}
       >
         <div className="recorder__top">
@@ -167,8 +171,45 @@ function CustomerCall() {
             {error}
           </p>
         )}
+
+        {isTooLong && (
+          <p className="recorder__error" role="alert">
+            {isCapturing
+              ? 'This message is over 30 seconds, so it can’t be sent. Stop and record a shorter one.'
+              : 'This message is too long to send. Start over and keep it under 30 seconds.'}
+          </p>
+        )}
+
+        {status === 'recorded' && !isTooLong && talk.status !== 'success' && (
+          <button
+            type="button"
+            className="send-button"
+            onClick={sendMessage}
+            aria-disabled={talk.status === 'sending'}
+          >
+            {talk.status === 'sending' ? 'Sending message…' : 'Send message'}
+          </button>
+        )}
+
+        {talk.error && (
+          <p className="recorder__error" role="alert">
+            {talk.error}
+          </p>
+        )}
+
+        <div aria-live="polite">
+          {talk.result && (
+            <div className="reply" lang={talk.result.language ?? undefined}>
+              <p className="reply__who" lang="en">You said</p>
+              <p className="reply__customer">{talk.result.text}</p>
+              <p className="reply__who" lang="en">Talket replied</p>
+              <p className="reply__agent">{talk.result.reply}</p>
+              <audio src={talk.result.audioUrl} controls autoPlay aria-label="Talket’s reply" />
+            </div>
+          )}
+        </div>
       </SpotlightCard>
-    </main>
+    </div>
   )
 }
 

@@ -1,0 +1,22 @@
+.open-loop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.open-loop__canvas {
+  width: 100%;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .open-loop__canvas {
+    animation: open-loop-in 0.9s ease-out;
+  }
+}
+
+@keyframes open-loop-in {
+  from {
+    opacity: 0;
+  }
+}
