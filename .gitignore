@@ -1,0 +1,12 @@
+.env
+node_modules/
+dist/
+
+# AI tools and skills
+.claude/
+.agents/
+.cursor/
+.github/modernize/
+CLAUDE.md
+AGENTS.md
+skills-lock.json

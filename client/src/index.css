@@ -1,0 +1,26 @@
+:root {
+  --bg: #e9efea;
+  --card: #fff;
+  --ink: #14241d;
+  --ink-soft: #50625a;
+  --line: #c9d4cd;
+  --accent: #1c6b52;
+  --accent-strong: #14523f;
+  --record: #d13f2a;
+  --record-strong: #b23220;
+  --wave: #9fb3a8;
+  --wave-played: #1c6b52;
+  --error-bg: #fbe9e5;
+  --error-ink: #7d2114;
+
+  font: 16px/1.5 'Segoe UI Variable Text', system-ui, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: light;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+body,
+p {
+  margin: 0;
+}
