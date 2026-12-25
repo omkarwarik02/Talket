@@ -1,27 +1,9 @@
 .logo {
-  --logo-red: #f5332b;
-
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3em;
-}
-
-.logo__mark {
-  flex: none;
-  width: 1.12em;
+  display: block;
   height: 1.12em;
   fill: currentColor;
 }
 
-.logo__mark circle {
-  fill: var(--logo-red);
-}
-
-.logo__dot {
-  display: inline-block;
-  width: 0.21em;
-  height: 0.21em;
-  margin-inline: 0.085em 0.045em;
-  border-radius: 50%;
-  background: var(--logo-red);
+.logo circle {
+  fill: #f5332b;
 }

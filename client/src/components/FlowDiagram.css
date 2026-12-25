@@ -1,0 +1,283 @@
+.flow {
+  /* Eight arrows, one after another. */
+  --step: 1.1s;
+
+  margin: var(--gap) 0 0;
+}
+
+.flow h3 {
+  font-size: clamp(28px, 2.8vw, 40px);
+  font-weight: 560;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+/* Read out by screen readers in place of the drawing. */
+.flow__steps {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.flow__drawing {
+  display: grid;
+  margin-top: var(--space-5);
+}
+
+.flow__node {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 20px 20px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+}
+
+.flow__node strong {
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.flow__node span {
+  color: var(--ink-soft);
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.flow__server {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.flow__server span {
+  color: #444;
+}
+
+.flow__next {
+  border-style: dashed;
+  border-color: #8c8c8c;
+}
+
+/* Arrows: a label, then a line with a head. */
+.flow-arrow {
+  position: relative;
+  padding-bottom: 10px;
+  font-size: 17px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.flow-arrow span {
+  display: block;
+  padding-inline: 10px;
+  text-align: center;
+}
+
+.flow-arrow::before {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  left: 0;
+  height: 2px;
+  background: #8c8c8c;
+  content: '';
+}
+
+.flow-arrow::after {
+  position: absolute;
+  right: 2px;
+  bottom: 0;
+  width: 8px;
+  height: 8px;
+  border: solid #8c8c8c;
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+  content: '';
+}
+
+.flow-arrow--return::after {
+  right: auto;
+  left: 2px;
+  transform: rotate(-135deg);
+}
+
+/* The message itself, a spark of the hero's ball. */
+.flow-arrow i {
+  position: absolute;
+  z-index: 1;
+  bottom: 0;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 14px 3px rgb(255 255 255 / 65%);
+  opacity: 0;
+}
+
+.flow__services {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.flow__service {
+  display: grid;
+  grid-template-columns: minmax(132px, 4fr) 5fr;
+  align-items: center;
+}
+
+.flow__service > div:first-child {
+  display: grid;
+  gap: var(--space-1);
+}
+
+/* One animation for every arrow, so resizing never puts the sparks out of step.
+   Each arrow sets where its spark starts and ends. */
+@keyframes flow-travel {
+  0% {
+    top: var(--from-y, auto);
+    left: var(--from-x);
+    opacity: 1;
+  }
+
+  12% {
+    top: var(--to-y, auto);
+    left: var(--to-x);
+    opacity: 1;
+  }
+
+  12.5%,
+  100% {
+    top: var(--to-y, auto);
+    left: var(--to-x);
+    opacity: 0;
+  }
+}
+
+.flow-arrow {
+  --from-x: 0%;
+  --to-x: calc(100% - 10px);
+}
+
+.flow-arrow--return {
+  --from-x: calc(100% - 10px);
+  --to-x: 0%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flow-arrow i {
+    animation: flow-travel calc(var(--step) * 8) calc(var(--step) * var(--turn)) ease-in-out infinite;
+  }
+}
+
+/* Phones: the browser sits above the server, and the services hang off a line
+   that comes down from it. */
+@media (max-width: 899px) {
+  .flow__link {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: 92px;
+  }
+
+  .flow__link .flow-arrow {
+    --from-x: 20px;
+    --to-x: 20px;
+    --from-y: 0%;
+    --to-y: calc(100% - 10px);
+
+    display: flex;
+    align-items: center;
+    padding: 0 0 0 28px;
+  }
+
+  .flow__link .flow-arrow--return {
+    --from-y: calc(100% - 10px);
+    --to-y: 0%;
+  }
+
+  .flow__link .flow-arrow span {
+    padding: 4px 0 0 8px;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .flow__link .flow-arrow::before {
+    top: 0;
+    right: auto;
+    bottom: 0;
+    left: 24px;
+    width: 2px;
+    height: auto;
+  }
+
+  .flow__link .flow-arrow::after {
+    right: auto;
+    bottom: 3px;
+    left: 20px;
+    transform: rotate(135deg);
+  }
+
+  .flow__link .flow-arrow--return::after {
+    top: 3px;
+    bottom: auto;
+    transform: rotate(-45deg);
+  }
+
+  .flow__link .flow-arrow i {
+    bottom: auto;
+  }
+
+  .flow__services {
+    margin-left: 24px;
+    padding-block: var(--space-3);
+    border-left: 2px solid #8c8c8c;
+  }
+
+  .flow__service .flow__node {
+    padding: 14px 12px 8px;
+  }
+
+  .flow__service .flow__node strong {
+    font-size: 18px;
+  }
+
+  .flow__service .flow__node span,
+  .flow-arrow {
+    font-size: 16px;
+  }
+}
+
+@media (min-width: 900px) {
+  .flow__drawing {
+    grid-template-columns: 5fr 4fr 5fr 10fr;
+    row-gap: var(--space-5);
+  }
+
+  .flow__link {
+    display: grid;
+    align-content: space-evenly;
+  }
+
+  .flow__services {
+    padding-block: var(--space-2);
+  }
+
+  .flow__next {
+    grid-column: 3 / -1;
+    position: relative;
+  }
+
+  .flow__next::before {
+    position: absolute;
+    bottom: calc(100% + 2px);
+    left: 48px;
+    height: var(--space-5);
+    border-left: 2px dashed #8c8c8c;
+    content: '';
+  }
+}

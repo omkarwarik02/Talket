@@ -10,3 +10,5 @@ dist/
 CLAUDE.md
 AGENTS.md
 skills-lock.json
+
+backup/

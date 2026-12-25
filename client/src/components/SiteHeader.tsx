@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import Logo from './Logo'
 import './SiteHeader.css'
 
 const LINKS = [
   { id: 'how', en: 'How it works', hi: 'कैसे काम करता है', mr: 'कसं काम करतं' },
-  { id: 'features', en: 'Features', hi: 'खूबियाँ', mr: 'वैशिष्ट्यं' },
   { id: 'ticket', en: 'Your ticket', hi: 'आपका टिकट', mr: 'तुमचं तिकीट' },
   { id: 'questions', en: 'Questions', hi: 'सवाल', mr: 'प्रश्न' },
 ]
-const BRAND = { en: 'Talket', hi: 'टॉकेट', mr: 'टॉकेट' }
 const RECORD = { en: 'Record a message', hi: 'मैसेज रिकॉर्ड करें', mr: 'मेसेज रेकॉर्ड करा' }
 
 type NavLanguage = 'hi' | 'mr'
@@ -47,13 +46,11 @@ const readCurrentSection = () => {
 function SiteHeader({ lang }: { lang: NavLanguage }) {
   const headerRef = useRef<HTMLElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
-  const [isScrolled, setIsScrolled] = useState(false)
   const [isOpen, setIsOpen] = useState(false)
   const [section, setSection] = useState('')
 
   useEffect(() => {
     const onScroll = () => {
-      setIsScrolled(window.scrollY > 24)
       setSection(readCurrentSection())
       setIsOpen(false)
     }
@@ -80,13 +77,11 @@ function SiteHeader({ lang }: { lang: NavLanguage }) {
     }
   }, [isOpen])
 
-  const state = `${isScrolled ? ' is-scrolled' : ''}${isOpen ? ' is-open' : ''}`
-
   return (
-    <header className={`site-header${state}`} ref={headerRef}>
+    <header className={`site-header${isOpen ? ' is-open' : ''}`} ref={headerRef}>
       <div className="wrap site-header__row">
         <a className="site-header__brand" href="#top">
-          <Roll text={BRAND} lang={lang} order={0} />
+          <Logo />
         </a>
         <button
           ref={menuButtonRef}
@@ -110,7 +105,7 @@ function SiteHeader({ lang }: { lang: NavLanguage }) {
             </a>
           ))}
         </nav>
-        <a className="site-header__record" href="#record">
+        <a className="site-header__record" href="#try">
           <Roll text={RECORD} lang={lang} order={LINKS.length + 1} />
         </a>
       </div>

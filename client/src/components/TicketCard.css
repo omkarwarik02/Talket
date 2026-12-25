@@ -1,0 +1,74 @@
+/* TearTicket draws the paper, the perforations and the tear. */
+.ticket .tear-ticket {
+  margin-inline: auto;
+}
+
+.ticket .tear-ticket[data-disabled],
+.ticket .tear-ticket[data-used] .tear-ticket__content {
+  opacity: 1;
+}
+
+.ticket .tear-ticket__plane {
+  filter: none;
+}
+
+.ticket .tear-ticket__piece--stub:focus-visible {
+  outline: 3px solid #000;
+  outline-offset: 4px;
+  filter: none;
+}
+
+.ticket__main {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 34px 32px 26px;
+}
+
+.ticket__status {
+  font-size: 21px;
+  line-height: 1.25;
+}
+
+.ticket h3 {
+  margin-top: 4px;
+  font-size: 40px;
+  font-weight: 580;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.ticket dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 20px;
+  margin: auto 0 0;
+}
+
+.ticket dt,
+.ticket__label {
+  margin-bottom: 2px;
+  color: var(--ink-soft);
+  font-size: 17px;
+  line-height: 1.25;
+}
+
+.ticket dd,
+.ticket__id {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 560;
+  line-height: 1.25;
+}
+
+/* Two equal columns, so the stub lines up with the details above it. */
+.ticket__stub {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 20px;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 6px 32px 0;
+}

@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import Counter from '../components/reactbits/Counter/Counter'
 import Magnet from '../components/reactbits/Magnet/Magnet'
 import SpotlightCard from '../components/reactbits/SpotlightCard/SpotlightCard'
+import SparkRim from '../components/SparkRim'
 import { useRecorder, type RecorderStatus } from '../hooks/useRecorder'
 import { useTalk } from '../hooks/useTalk'
 import './CustomerCall.css'
@@ -75,7 +76,7 @@ function CustomerCall() {
       <SpotlightCard
         className="recorder"
         theme="dark"
-        spotlightColor="#f1efe7"
+        spotlightColor="#ffffff"
         spotlightSize={320}
         intensity={0.12}
         data-status={status}
@@ -130,6 +131,7 @@ function CustomerCall() {
               aria-disabled={isBusy}
             >
               <span className="main-button__disc">
+                <SparkRim active={status === 'recording'} />
                 <Icon name={main.icon} />
               </span>
               {main.label}

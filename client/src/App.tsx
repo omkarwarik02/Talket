@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router'
 import PageShell from './components/PageShell'
+import SmoothScroll from './components/SmoothScroll'
 import AdminDashboard from './pages/AdminDashboard'
 import Landing from './pages/Landing'
 
@@ -9,31 +10,34 @@ const CustomerCall = lazy(() => import('./pages/CustomerCall'))
 
 function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Landing />} />
-      <Route
-        path="/call"
-        element={
-          <PageShell
-            title="Tell us what’s wrong"
-            intro="Record your problem in Hindi, Marathi or English. Talket replies in the same language."
-          >
-            <Suspense fallback={<p role="status">Opening the recorder…</p>}>
-              <CustomerCall />
-            </Suspense>
-          </PageShell>
-        }
-      />
-      <Route path="/admin" element={<AdminDashboard />} />
-      <Route
-        path="*"
-        element={
-          <PageShell title="This page doesn’t exist" intro="Use the Talket link above to go back to the start.">
-            {null}
-          </PageShell>
-        }
-      />
-    </Routes>
+    <>
+      <SmoothScroll />
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route
+          path="/call"
+          element={
+            <PageShell
+              title="Tell us what’s wrong"
+              intro="Record your problem in Hindi, Marathi or English. Talket replies in the same language."
+            >
+              <Suspense fallback={<p role="status">Opening the recorder…</p>}>
+                <CustomerCall />
+              </Suspense>
+            </PageShell>
+          }
+        />
+        <Route path="/admin" element={<AdminDashboard />} />
+        <Route
+          path="*"
+          element={
+            <PageShell title="This page doesn’t exist" intro="Use the Talket link above to go back to the start.">
+              {null}
+            </PageShell>
+          }
+        />
+      </Routes>
+    </>
   )
 }
 

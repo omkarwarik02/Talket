@@ -2,7 +2,6 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import '@fontsource-variable/anek-devanagari/wght.css'
-import '@fontsource-variable/archivo/wdth.css'
 import './index.css'
 import App from './App.tsx'
 

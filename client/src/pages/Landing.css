@@ -1,163 +1,328 @@
-/* Phone first: the ring takes the upper part, the text sits below it. */
+/* Black, white and space. The ball is the only decoration. */
 .landing {
+  --gap: clamp(88px, 9vw, 136px);
+
   overflow-x: clip;
 }
 
-.landing a:focus-visible {
-  outline: 3px solid var(--ink);
+.wrap {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 4vw, 64px);
+}
+
+.landing :where(h1, h2, h3) {
+  margin: 0;
+  text-wrap: balance;
+}
+
+.landing h2 {
+  font-size: clamp(34px, 4.2vw, 60px);
+  font-weight: 560;
+  line-height: 1.12;
+  letter-spacing: -0.022em;
+}
+
+.landing main > [id] {
+  scroll-margin-top: calc(72px + var(--space-5) - var(--gap));
+}
+
+/* Has its own background, so it starts at the navbar's edge. */
+.landing main > .story {
+  scroll-margin-top: 72px;
+}
+
+.landing :is(a, button, summary):focus-visible {
+  outline: 3px solid currentColor;
   outline-offset: 4px;
+}
+
+.landing .button:focus-visible {
+  outline-color: var(--ink);
+}
+
+.label {
+  color: var(--ink-soft);
 }
 
 /* The font sits high in its line, so buttons get extra space above the text. */
 .button {
-  box-sizing: border-box;
   display: inline-block;
-  padding: 16px 26px 12px;
-  border: 1px solid var(--accent);
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: 18px;
-  font-weight: 650;
-  line-height: 1.25;
-  text-align: center;
+  padding: 17px 24px 12px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font: inherit;
+  font-size: 19px;
+  font-weight: 560;
+  line-height: 1.3;
   text-decoration: none;
   white-space: nowrap;
-  transition:
-    background-color 0.2s,
-    border-color 0.2s;
+  cursor: pointer;
+  transition: background-color 0.2s;
 }
 
 .button:hover {
-  background: var(--accent-strong);
+  background: var(--ink-hover);
 }
 
-.button--quiet {
-  border-color: #5d6d65;
-  background: transparent;
-  color: var(--ink);
-}
-
-.button--quiet:hover {
-  border-color: var(--ink);
-  background: transparent;
-}
-
+/* Hero: the ball listens between the two sides of a conversation. */
 .hero {
-  position: relative;
-  isolation: isolate;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  min-height: 100svh;
-  padding: 20px;
-  /* The one light in the room, from the upper left like the ring's. */
-  background: radial-gradient(110% 90% at 16% 4%, #1c2a25 0%, transparent 62%) var(--bg);
+  padding-top: clamp(var(--space-3), 5svh, var(--space-6));
+  text-align: center;
 }
 
-.hero__brand {
-  position: relative;
-  z-index: 1;
-  font: 750 24px/1.2 var(--font-heading);
-  letter-spacing: -0.03em;
+.hero h1 {
+  max-width: 11.5em;
+  margin-inline: auto;
+  font-size: clamp(42px, min(6vw, 10svh), 88px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.038em;
+}
+
+.hero__intro > p {
+  max-width: 32em;
+  margin: var(--space-2) auto var(--space-3);
+  color: var(--ink-soft);
+  font-size: 20px;
+  line-height: 1.4;
+  text-wrap: balance;
 }
 
 .hero__stage {
-  position: relative;
-  flex: 1;
-  min-height: 300px;
-  margin-inline: -20px;
-}
-
-.hero__behind {
-  position: absolute;
-  inset: 0;
   display: grid;
-  place-items: center;
-  container-type: size;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
 }
 
-.hero__word {
-  margin: 0;
-  /* Scales with the ring, which is fitted to the same box. See useFraming. */
-  font: 800 24vw / 0.86 var(--font-heading);
-  font-size: min(20.6cqw, 16.4cqh);
-  font-stretch: 112%;
-  letter-spacing: -0.045em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  translate: 0.5em;
+.hero__ball.crystalized-ball {
+  justify-self: center;
+  width: var(--ball, min(100%, 380px));
+  height: auto;
+  aspect-ratio: 1;
 }
 
-.hero__word span {
-  display: block;
-}
-
-.hero__foot {
-  position: relative;
-  display: grid;
+.hero__picker {
+  display: flex;
+  justify-content: center;
   gap: var(--space-3);
+  margin-bottom: var(--space-2);
 }
 
-.hero__text > p:first-child {
-  max-width: 18ch;
-  font-size: 25px;
-  font-weight: 500;
+.hero__picker button {
+  min-height: 44px;
+  padding: 6px 0 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  cursor: pointer;
+}
+
+.hero__picker button:hover {
+  color: var(--ink);
+}
+
+.hero__picker [aria-pressed='true'] {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.bubble {
+  max-width: 15em;
+  padding: 0.7em 1em 0.52em;
+  border: 2px solid var(--ink);
+  border-radius: 1em;
+  font-size: clamp(20px, 1.7vw, 24px);
+  font-weight: 540;
+  line-height: 1.32;
+  text-align: left;
+}
+
+.bubble--customer {
+  justify-self: start;
+  border-bottom-left-radius: 0.2em;
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.bubble--agent {
+  justify-self: end;
+  border-bottom-right-radius: 0.2em;
+}
+
+/* The real recorder, ready to use */
+.try {
+  display: grid;
+  gap: var(--space-5);
+  padding-top: var(--gap);
+}
+
+.try h2 + p {
+  max-width: 32ch;
+  margin-top: var(--space-3);
+  color: var(--ink-soft);
+  font-size: 20px;
+  line-height: 1.45;
+}
+
+/* Holds the recorder's place while it loads, so the page doesn't jump. */
+.try__recorder {
+  min-height: 400px;
+}
+
+/* How it works: three sentences that light up as you scroll. */
+.how {
+  padding-block: var(--gap);
+}
+
+.how .scroll-reveal {
+  max-width: 17em;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.how .scroll-reveal-text {
+  font-size: clamp(34px, 4.6vw, 64px);
+  font-weight: 560;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+/* The story on the left moves the ticket on the right. */
+.story {
+  padding-block: var(--gap);
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.story__grid {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.story h2 {
+  max-width: 9em;
+}
+
+.story__now {
+  display: flex;
+  flex-direction: column;
+  min-height: 116px;
+  margin: var(--space-5) 0 var(--space-3);
+}
+
+.story__text {
+  max-width: 19em;
+  font-size: clamp(25px, 2.2vw, 34px);
+  font-weight: 540;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.story__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.story .button {
+  background: var(--on-ink);
+  color: var(--ink);
+}
+
+.story .button:hover {
+  background: #333;
+}
+
+.landing .story .button:focus-visible {
+  outline-color: var(--on-ink);
+}
+
+.story__note {
+  margin-top: var(--space-2);
+  color: #5c5c5c;
+  text-align: center;
+}
+
+/* Questions */
+.questions {
+  display: grid;
+  gap: var(--space-5);
+  padding-block: var(--gap);
+}
+
+.questions dl {
+  display: grid;
+  gap: var(--space-5);
+  margin: 0;
+}
+
+.questions dt {
+  font-size: 24px;
+  font-weight: 560;
   line-height: 1.25;
 }
 
-.hero__text > p:last-child {
-  max-width: 44ch;
-  margin-top: 10px;
+.questions dd {
+  max-width: 50ch;
+  margin: var(--space-1) 0 0;
   color: var(--ink-soft);
-  font-size: 17px;
-  line-height: 1.4;
+  font-size: 19px;
+  line-height: 1.45;
 }
 
-.hero__actions {
-  display: grid;
-  gap: 10px;
-}
-
-@media (min-width: 700px) and (min-aspect-ratio: 1/1) {
+@media (min-width: 800px) {
   .hero {
-    padding: 28px clamp(28px, 3.4vw, 64px) 36px;
+    /* Sized so the whole ball fits on the first screen. */
+    --ball: clamp(290px, min(42vw, 100svh - 400px), 600px);
   }
 
-  .hero__brand {
-    font-size: 28px;
-  }
-
-  /* Behind everything, so the ring can use the whole screen. */
   .hero__stage {
-    position: absolute;
-    inset: 0;
-    margin: 0;
+    grid-template-columns: minmax(0, 1fr) calc(var(--ball) * 0.88) minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    gap: 0;
+    margin-top: 0;
   }
 
-  .hero__word {
-    /* The space between the words is where the ring passes. See useFraming. */
-    font-size: min(11.4vw, 18.24svh);
-    font-stretch: 125%;
-    word-spacing: 0.67em;
-    translate: -0.12em -0.12em;
+  .hero__ball.crystalized-ball {
+    grid-area: 1 / 2 / 3 / 3;
   }
 
-  .hero__word span {
-    display: inline;
+  .bubble--customer {
+    grid-area: 1 / 1;
+    align-self: start;
+    margin-top: calc(var(--ball) * 0.2);
   }
 
-  .hero__foot {
-    grid-template-columns: 1fr auto;
-    align-items: end;
-    margin-top: auto;
+  .bubble--agent {
+    grid-area: 1 / 3 / 3 / 4;
+    align-self: end;
+    margin-bottom: calc(var(--ball) * 0.2);
   }
 
-  .hero__text > p:first-child {
-    font-size: clamp(24px, 2vw, 32px);
+  .hero__picker {
+    grid-area: 2 / 1;
+    justify-content: start;
+    margin-bottom: calc(var(--ball) * 0.12);
   }
 
-  .hero__actions {
-    display: flex;
+  .try {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+  }
+
+  .story__grid {
+    grid-template-columns: 1fr 400px;
+    align-items: center;
+  }
+
+  .questions {
+    grid-template-columns: 1fr 1fr;
   }
 }

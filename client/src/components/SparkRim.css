@@ -1,0 +1,10 @@
+/* Sits behind the words of a positioned button and reaches 14px past its edge. */
+.spark-rim {
+  position: absolute;
+  z-index: -1;
+  inset: -14px;
+  width: calc(100% + 28px);
+  height: calc(100% + 28px);
+  color: var(--ink);
+  pointer-events: none;
+}

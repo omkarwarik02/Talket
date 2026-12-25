@@ -1,6 +1,6 @@
 .shell {
   box-sizing: border-box;
-  width: min(100%, 760px);
+  width: min(100%, 840px);
   min-height: 100svh;
   margin: 0 auto;
   padding: var(--space-3) 20px var(--space-6);
@@ -9,16 +9,16 @@
 .shell__brand {
   display: inline-block;
   padding: 8px 0;
-  color: var(--accent);
-  font: 800 24px/1.2 var(--font-heading);
+  color: var(--ink);
+  font: 800 24px/1.2 'Anek Devanagari Variable', sans-serif;
   letter-spacing: -0.04em;
   text-decoration: none;
 }
 
 .shell h1 {
   margin: clamp(32px, 8vh, 80px) 0 var(--space-2);
-  font: 800 clamp(36px, 7vw, 56px) / 1 var(--font-heading);
-  letter-spacing: -0.045em;
+  font: 580 clamp(38px, 6vw, 60px) / 1.05 'Anek Devanagari Variable', sans-serif;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
@@ -27,25 +27,4 @@
   margin-bottom: var(--space-4);
   color: var(--ink-soft);
   font-size: 20px;
-}
-
-.shell__empty {
-  padding: var(--space-panel);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  background: var(--card);
-}
-
-.shell__empty h2 {
-  margin: 0 0 var(--space-1);
-  font: 700 24px/1.2 var(--font-heading);
-  letter-spacing: -0.03em;
-}
-
-.shell__empty a {
-  display: inline-block;
-  margin-top: var(--space-2);
-  padding: 8px 0;
-  color: var(--accent);
-  font-weight: 600;
 }

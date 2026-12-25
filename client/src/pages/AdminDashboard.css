@@ -1,0 +1,64 @@
+.tickets {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tickets li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding: 28px 0 22px;
+  border-top: 1px solid #262626;
+}
+
+.tickets h2 {
+  margin: 0 0 4px;
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.tickets li > div:first-child p {
+  color: var(--ink-soft);
+}
+
+.tickets li span {
+  margin-left: var(--space-2);
+}
+
+.tickets .is-closed h2,
+.tickets .is-closed .tickets__state {
+  color: var(--ink-soft);
+}
+
+.tickets__state {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.tickets button {
+  min-height: 46px;
+  padding: 11px 20px 7px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font: inherit;
+  font-weight: 560;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.tickets button:hover {
+  background: var(--ink-hover);
+}
+
+.tickets button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}

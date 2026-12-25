@@ -1,14 +1,14 @@
 .recorder.spotlight-card {
-  background-color: var(--card);
   padding: var(--space-panel);
-  border-radius: 20px;
+  border: 2px solid var(--ink);
+  border-radius: 28px 28px 5px 28px;
+  background-color: var(--bg);
 }
 
 .recorder__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
 }
 
 .recorder__status {
@@ -27,12 +27,12 @@
 }
 
 [data-status='recording'] .recorder__dot {
-  background: var(--accent);
+  background: var(--ink);
   animation: recorder-pulse 1.4s ease-in-out infinite;
 }
 
 [data-status='recorded'] .recorder__dot {
-  background: var(--accent);
+  background: var(--ink);
 }
 
 @keyframes recorder-pulse {
@@ -51,9 +51,10 @@
 .recorder__digits {
   display: inline-flex;
   align-items: baseline;
-  font-size: 32px;
-  font-weight: 600;
+  font-size: clamp(64px, 8vw, 104px);
+  font-weight: 560;
   line-height: 1;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -65,7 +66,7 @@
 .recorder__wave {
   position: relative;
   height: 112px;
-  margin: var(--space-4) 0;
+  margin: var(--space-3) 0 var(--space-4);
 }
 
 /* Resting line, shown until there is audio to draw. */
@@ -94,17 +95,14 @@
 .recorder__side {
   display: flex;
   /* Lines the side buttons up with the disc, not the disc plus its label. */
-  padding-bottom: 35px;
-}
-
-.recorder__side:last-child {
-  justify-content: flex-end;
+  padding-bottom: 43px;
+  justify-content: center;
 }
 
 .main-button {
   display: grid;
   justify-items: center;
-  gap: var(--space-1);
+  gap: var(--space-2);
   min-width: 80px;
   padding: 0;
   border: 0;
@@ -117,31 +115,20 @@
 
 .main-button__disc {
   display: grid;
+  isolation: isolate;
+  position: relative;
   place-items: center;
-  width: 76px;
-  height: 76px;
+  width: 92px;
+  height: 92px;
   border-radius: 50%;
-  background: var(--accent);
-  color: var(--on-accent);
-  transition: background-color 0.2s, transform 0.15s;
+  background: var(--on-ink);
+  color: var(--ink);
+  transition: transform 0.15s;
 }
 
 .main-button__disc svg {
-  width: 32px;
-  height: 32px;
-}
-
-.main-button:hover .main-button__disc {
-  background: var(--accent-strong);
-}
-
-[data-status='recorded'] .main-button__disc {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-[data-status='recorded'] .main-button:hover .main-button__disc {
-  background: var(--accent-strong);
+  width: 38px;
+  height: 38px;
 }
 
 .main-button:active .main-button__disc {
@@ -166,21 +153,21 @@
 .text-button {
   box-sizing: border-box;
   min-height: 44px;
-  padding: 9px 16px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--card);
+  padding: 12px 8px 6px;
+  border: 0;
+  background: none;
   color: var(--ink);
   font: inherit;
   font-weight: 550;
-  text-decoration: none;
+  text-decoration: underline transparent;
+  text-underline-offset: 5px;
   white-space: nowrap;
   cursor: pointer;
-  transition: border-color 0.2s;
+  transition: text-decoration-color 0.2s;
 }
 
 .text-button:hover {
-  border-color: var(--ink-soft);
+  text-decoration-color: currentColor;
 }
 
 .recorder__mic {
@@ -188,8 +175,6 @@
   align-items: center;
   gap: var(--space-2);
   margin-top: var(--space-4);
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--line);
   color: var(--ink-soft);
 }
 
@@ -197,10 +182,11 @@
   flex: 1;
   min-width: 0;
   min-height: 44px;
-  padding: 0 var(--space-2);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--card);
+  padding: 5px 0 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--bg);
   color: var(--ink);
   font: inherit;
   text-overflow: ellipsis;
@@ -213,28 +199,26 @@
 
 .recorder__error {
   margin-top: var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  border-radius: 10px;
-  border: 2px solid var(--ink);
   font-weight: 600;
+  text-align: center;
 }
 
 .send-button {
   width: 100%;
-  min-height: 52px;
-  margin-top: var(--space-3);
-  padding: 12px 20px 10px;
+  min-height: 60px;
+  margin-top: var(--space-4);
+  padding: 15px 20px 10px;
   border: 0;
   border-radius: 999px;
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--ink);
+  color: var(--on-ink);
   font: inherit;
-  font-weight: 650;
+  font-weight: 560;
   cursor: pointer;
 }
 
 .send-button:hover {
-  background: var(--accent-strong);
+  background: var(--ink-hover);
 }
 
 .send-button[aria-disabled='true'] {
@@ -242,10 +226,10 @@
   opacity: 0.7;
 }
 
+/* The same two speech bubbles as on the landing page. */
 .reply {
-  margin-top: var(--space-4);
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--line);
+  display: grid;
+  margin-top: var(--space-5);
 }
 
 .reply__who {
@@ -255,17 +239,29 @@
 
 .reply__customer,
 .reply__agent {
-  margin-bottom: var(--space-3);
-  font-size: 22px;
-  line-height: 1.35;
+  max-width: 88%;
+  margin: 4px 0 var(--space-3);
+  padding: 0.7em 1em 0.52em;
+  border: 2px solid var(--ink);
+  border-radius: 1em;
+  font-size: 21px;
+  line-height: 1.32;
 }
 
 .reply__customer {
-  color: var(--ink-soft);
+  justify-self: start;
+  border-bottom-left-radius: 0.2em;
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.reply__who:nth-child(3),
+.reply__agent {
+  justify-self: end;
 }
 
 .reply__agent {
-  color: var(--ink);
+  border-bottom-right-radius: 0.2em;
 }
 
 .reply audio {

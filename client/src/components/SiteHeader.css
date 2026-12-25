@@ -1,18 +1,27 @@
-/* Plain text on the page, with a thin dark bar behind it on scroll. Like Talket,
+/* A bar of frosted glass: the page blurs as it passes underneath. Like Talket,
    it answers in your language: words roll into Hindi or Marathi when pointed at,
    and the section being read stays in that language. */
 .site-header {
   position: sticky;
   z-index: 10;
   top: 0;
-  border-bottom: 1px solid transparent;
-  transition: background-color 0.25s, border-color 0.25s;
 }
 
-.site-header.is-scrolled,
-.site-header.is-open {
-  border-color: #262626;
-  background: var(--bg);
+/* The glass is its own layer, so the phone menu can blur the page as well. */
+.site-header::before,
+.site-header.is-open nav {
+  background:
+    linear-gradient(rgb(255 255 255 / 11%), rgb(255 255 255 / 4%)),
+    rgb(0 0 0 / 62%);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+}
+
+.site-header::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: '';
 }
 
 /* The font sits high in its line, so the text here gets extra space above it to
@@ -33,10 +42,7 @@
 
 .site-header__brand {
   justify-self: start;
-  padding-top: 9px;
-  font-size: 27px;
-  font-weight: 750;
-  letter-spacing: -0.04em;
+  font-size: 26px;
 }
 
 .site-header nav {
@@ -46,7 +52,7 @@
 
 .site-header nav a {
   padding: 12px 0 5px;
-  color: var(--ink-soft);
+  color: #e4e4e4;
   transition: color 0.2s;
 }
 
@@ -55,18 +61,9 @@
   color: var(--ink);
 }
 
-.site-header .site-header__record {
+.site-header__record {
   justify-self: end;
-  padding: 12px 20px 5px;
-  border-radius: 999px;
-  background: var(--ink);
-  color: var(--on-ink);
-  font-weight: 600;
-  transition: background-color 0.2s;
-}
-
-.site-header .site-header__record:hover {
-  background: var(--ink-hover);
+  padding: 12px 0 5px;
 }
 
 .site-header__menu {
@@ -111,10 +108,6 @@
 .site-header a:is(:hover, :focus-visible, [aria-current]) .roll > [lang] {
   opacity: 1;
   transform: none;
-}
-
-.site-header__brand .roll {
-  justify-items: start;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -174,8 +167,6 @@
     left: 0;
     display: none;
     padding: var(--space-1) clamp(20px, 4vw, 64px) var(--space-3);
-    border-bottom: 1px solid #262626;
-    background: var(--bg);
   }
 
   .site-header.is-open nav {
@@ -202,7 +193,7 @@
   }
 
   .site-header nav a .roll > [lang] {
-    color: var(--ink-soft);
+    color: #d6d6d6;
   }
 
   .site-header nav a[aria-current] .roll > [lang] {
@@ -210,9 +201,19 @@
   }
 }
 
-@media (max-width: 374px) {
-  .site-header .site-header__record {
-    padding-inline: 14px;
+@media (max-width: 480px) {
+  .site-header__brand {
+    font-size: 21px;
+  }
+
+  .site-header__record {
     font-size: 16px;
+  }
+}
+
+/* The narrowest phones have no room for it; the hero's button is right below. */
+@media (max-width: 340px) {
+  .site-header__record {
+    display: none;
   }
 }
