@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import express, { type ErrorRequestHandler } from "express";
 import multer from "multer";
+import contactRoutes from "./routes/contact.routes.js";
 import sessionRoutes from "./routes/session.routes.js";
 import ticketRoutes from "./routes/ticket.routes.js";
 import voiceRoutes from "./routes/voice.routes.js";
@@ -19,6 +20,7 @@ app.get("/health", (_req, res) => {
     res.json({ status: "ok" });
 });
 
+app.use("/api/contact", contactRoutes);
 app.use("/api/session", sessionRoutes);
 app.use("/api/tickets", ticketRoutes);
 app.use("/api/voice", voiceRoutes);
@@ -48,6 +50,12 @@ const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
         res.status(tooLarge ? 413 : 400).json({
             error: tooLarge ? "Audio file is too large" : err.message,
         });
+        return;
+    }
+
+    // The request body couldn't be read. Not logged, because the error holds what the visitor wrote.
+    if (err.type?.startsWith("entity.")) {
+        res.status(err.status).json({ error: "This message couldn’t be read. Shorten it, then try again." });
         return;
     }
 

@@ -1,0 +1,89 @@
+.contact {
+  display: grid;
+  gap: var(--space-5);
+  padding-bottom: var(--gap);
+}
+
+.contact__intro {
+  margin-top: var(--space-3);
+  color: var(--ink-soft);
+  font-size: 20px;
+  line-height: 1.45;
+}
+
+.contact__form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.contact__form label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-weight: 560;
+}
+
+/* The font sits high in its line, so fields get extra space above the text. */
+.contact__form :is(input, textarea) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 15px 16px 10px;
+  border: 2px solid var(--wave);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  /* Keeps the label clear of the navbar when an error moves focus here. */
+  scroll-margin-top: 128px;
+}
+
+.contact__form textarea {
+  resize: vertical;
+}
+
+.contact__form [aria-invalid='true'] {
+  border-color: var(--ink);
+}
+
+.contact__form :is(input, textarea):focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.contact__form .button[aria-disabled='true'] {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.contact__error,
+.contact__count {
+  margin-top: var(--space-1);
+}
+
+.contact__error {
+  font-weight: 600;
+}
+
+.contact__count {
+  color: var(--ink-soft);
+}
+
+.contact__result:not(:empty) {
+  margin-top: var(--space-2);
+  font-weight: 600;
+}
+
+/* Out of sight, but not display: none, which some bots look for. */
+.contact__trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (min-width: 800px) {
+  .contact {
+    grid-template-columns: 1fr 1fr;
+  }
+}

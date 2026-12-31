@@ -1,37 +1,14 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import Account from './Account'
 import Logo from './Logo'
 import './SiteHeader.css'
 
 const LINKS = [
-  { id: 'how', en: 'How it works', hi: 'कैसे काम करता है', mr: 'कसं काम करतं' },
-  { id: 'ticket', en: 'Your ticket', hi: 'आपका टिकट', mr: 'तुमचं तिकीट' },
-  { id: 'questions', en: 'Questions', hi: 'सवाल', mr: 'प्रश्न' },
+  { id: 'how', text: 'How it works' },
+  { id: 'ticket', text: 'Your ticket' },
+  { id: 'questions', text: 'Questions' },
 ]
-const START = { en: 'Get started', hi: 'शुरू करें', mr: 'सुरू करा' }
-
-type NavLanguage = 'hi' | 'mr'
-
-/** English text that rolls over to the same words in Hindi or Marathi. */
-function Roll({
-  text,
-  lang,
-  order,
-}: {
-  text: Record<'en' | NavLanguage, string>
-  lang: NavLanguage
-  order: number
-}) {
-  return (
-    // The key replays the roll when the language changes.
-    <span className="roll" key={lang} style={{ '--order': order } as CSSProperties}>
-      <span>{text.en}</span>
-      <span lang={lang} aria-hidden="true">
-        {text[lang]}
-      </span>
-    </span>
-  )
-}
 
 /** The id of the section being read, or an empty string if it has none. */
 const readCurrentSection = () => {
@@ -44,15 +21,26 @@ const readCurrentSection = () => {
   return current
 }
 
-function SiteHeader({ lang }: { lang: NavLanguage }) {
+/** True while a white part of the page is behind the header. */
+const isOverWhite = () => {
+  const middle = 36
+  return [...document.querySelectorAll('.story, .site-footer')].some((part) => {
+    const { top, bottom } = part.getBoundingClientRect()
+    return top <= middle && bottom > middle
+  })
+}
+
+function SiteHeader() {
   const headerRef = useRef<HTMLElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const [isOpen, setIsOpen] = useState(false)
   const [section, setSection] = useState('')
+  const [isLight, setIsLight] = useState(false)
 
   useEffect(() => {
     const onScroll = () => {
       setSection(readCurrentSection())
+      setIsLight(isOverWhite())
       setIsOpen(false)
     }
     onScroll()
@@ -79,7 +67,10 @@ function SiteHeader({ lang }: { lang: NavLanguage }) {
   }, [isOpen])
 
   return (
-    <header className={`site-header${isOpen ? ' is-open' : ''}`} ref={headerRef}>
+    <header
+      className={`site-header${isOpen ? ' is-open' : ''}${isLight ? ' is-light' : ''}`}
+      ref={headerRef}
+    >
       <div className="wrap site-header__row">
         <a className="site-header__brand" href="#top">
           <Logo />
@@ -95,20 +86,26 @@ function SiteHeader({ lang }: { lang: NavLanguage }) {
           {isOpen ? 'Close' : 'Menu'}
         </button>
         <nav id="site-menu" aria-label="Main">
-          {LINKS.map(({ id, ...text }, index) => (
+          {LINKS.map(({ id, text }) => (
             <a
               key={id}
               href={`#${id}`}
               aria-current={id === section ? 'location' : undefined}
               onClick={() => setIsOpen(false)}
             >
-              <Roll text={text} lang={lang} order={index + 1} />
+              {text}
             </a>
           ))}
         </nav>
-        <Link className="site-header__start" to="/start">
-          <Roll text={START} lang={lang} order={LINKS.length + 1} />
-        </Link>
+        <Account
+          isBrief
+          onAsk={() => setIsOpen(false)}
+          visitor={
+            <Link className="site-header__start" to="/start">
+              Get started
+            </Link>
+          }
+        />
       </div>
     </header>
   )

@@ -23,6 +23,9 @@ async function readError(response: Response) {
   return new ApiError(body?.error ?? 'The server didn’t respond properly. Try again.')
 }
 
+/** Sent to the window after a message, because the first one makes a new visitor a guest. */
+export const TALK_SENT = 'talket:talk-sent'
+
 export async function sendTalk(
   audio: Blob,
   extension: string,
@@ -41,7 +44,22 @@ export async function sendTalk(
 
   if (!response.ok) throw await readError(response)
 
+  window.dispatchEvent(new Event(TALK_SENT))
   return response.json()
+}
+
+/** `subject` is the field that only bots fill in. */
+export async function sendContact(message: {
+  email: string
+  message: string
+  subject: string
+}): Promise<void> {
+  const response = await fetch('/api/contact', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(message),
+  })
+  if (!response.ok) throw await readError(response)
 }
 
 export interface Session {

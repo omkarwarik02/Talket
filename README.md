@@ -85,9 +85,14 @@ PORT=5000
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 APP_URL=http://localhost:5173
+RESEND_API_KEY=
+CONTACT_EMAIL=
+CONTACT_FROM=
 ```
 
 For Google sign-in, create a web OAuth client in Google Cloud with the redirect address `http://localhost:5173/api/session/google/callback`. Everything else works without it.
+
+The contact form sends email through [Resend](https://resend.com). `CONTACT_EMAIL` is the inbox that receives the messages, and `CONTACT_FROM` is the sender. Without a verified domain, set `CONTACT_FROM` to `onboarding@resend.dev` and `CONTACT_EMAIL` to the address of your Resend account. Everything else works without these settings.
 
 Create the tables:
 
@@ -144,6 +149,9 @@ npx drizzle-kit migrate
 | `DATABASE_URL` | The database's address | Yes |
 | `GOOGLE_CLIENT_ID` | Only for Google sign-in | No |
 | `GOOGLE_CLIENT_SECRET` | Only for Google sign-in | Yes |
+| `RESEND_API_KEY` | Only for the contact form | Yes |
+| `CONTACT_EMAIL` | The inbox for contact messages | Yes |
+| `CONTACT_FROM` | The sender of contact messages | No |
 | `CLIENT_IP_HEADER` | `do-connecting-ip` | No |
 | `APP_URL` | The website's address, starting with `https://` | No |
 
@@ -162,6 +170,7 @@ To try the same build on your computer, run `npm run build` and `npm start` in t
 | Method | Path | What it does |
 | --- | --- | --- |
 | `GET` | `/health` | Checks that the server is running |
+| `POST` | `/api/contact` | Emails a message from the contact form to the team |
 | `GET` | `/api/session` | Says whether this browser already has a user |
 | `POST` | `/api/session/guest` | Starts a guest, with no sign-up |
 | `GET` | `/api/session/google` | Opens Google sign-in |
@@ -179,6 +188,8 @@ To try the same build on your computer, run `npm run build` and `npm start` in t
 | Voice messages from one IP address | 10 per minute and 60 per day |
 | New guests from one IP address | 10 per hour |
 | Voice messages from everyone | 400 per day |
+| Contact form requests from one IP address | 5 per hour |
+| Contact messages from everyone | 50 per day |
 
 Over a limit, the server answers `429` with a message the app shows. The counts are kept in memory, so they start again when the server restarts.
 

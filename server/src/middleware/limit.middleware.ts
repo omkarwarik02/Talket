@@ -50,3 +50,18 @@ export const guestLimit = limit(
     "Too many people have started from this connection. Try again in an hour, or sign in with Google.",
     { skip: async (req: Request) => (await currentUserId(req)) !== null },
 );
+
+/** Contact form requests from one visitor, including ones that are turned away. */
+export const contactLimit = limit(
+    HOUR,
+    5,
+    "You’ve sent several messages already. Wait an hour, then try again.",
+);
+
+/** Contact messages from everyone together, so the inbox can't be flooded. */
+export const contactDailyLimit = limit(
+    DAY,
+    50,
+    "Talket can’t take any more messages today. Try again tomorrow.",
+    { keyGenerator: () => "everyone" },
+);

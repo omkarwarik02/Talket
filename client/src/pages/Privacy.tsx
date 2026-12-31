@@ -37,6 +37,14 @@ function Privacy() {
           text from your conversation.
         </p>
 
+        <h2>Messages you write to us</h2>
+        <p>
+          When you use the form on the home page, our server passes your email address and message to
+          Resend, which emails them to us. We don’t save them in our database, but they stay in our
+          inbox and Resend may keep a copy. Its{' '}
+          <a href="https://resend.com/legal/privacy-policy">privacy policy</a> explains more.
+        </p>
+
         <h2>Google sign-in</h2>
         <p>
           Google gives us your account ID and email address. We don’t ask for your name, photo, contacts
@@ -64,8 +72,12 @@ function Privacy() {
           <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. If you were a guest, include your ticket number,
           such as TKT-1042.
         </p>
+        <p>
+          <strong>Messages from the form:</strong> to have one deleted, email us from the address you
+          entered in the form.
+        </p>
 
-        <p className="privacy__date">Last updated 25 December 2026</p>
+        <p className="privacy__date">Last updated 30 December 2026</p>
       </div>
     </PageShell>
   )

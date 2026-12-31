@@ -6,10 +6,10 @@
 }
 
 .flow h3 {
-  font-size: clamp(28px, 2.8vw, 40px);
-  font-weight: 560;
+  font-size: clamp(28px, 2.6vw, 36px);
+  font-weight: 620;
   line-height: 1.15;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
 }
 
 /* Read out by screen readers in place of the drawing. */
