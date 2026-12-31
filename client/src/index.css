@@ -24,7 +24,13 @@
   --wave: #858585;
   --wave-played: #fff;
 
-  font: 400 18px/1.5 'Anek Devanagari Variable', 'Nirmala UI', system-ui, sans-serif;
+  --font: 'Anek Devanagari Variable', 'Anek Bangla Variable', 'Anek Gujarati Variable', 'Anek Gurmukhi Variable',
+    'Anek Tamil Variable', 'Anek Telugu Variable', 'Anek Kannada Variable', 'Anek Malayalam Variable',
+    'Anek Odia Variable', 'Nirmala UI', system-ui, sans-serif;
+  /* Only for lists of language names. */
+  --font-names: 'Anek Names', var(--font);
+
+  font: 400 18px/1.5 var(--font);
   color-scheme: dark;
   color: var(--ink);
   background: var(--bg);

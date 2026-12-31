@@ -127,7 +127,12 @@ function CustomerCall() {
       >
         {/* Lenis scrolls the page, so it has to leave the wheel alone here. */}
         <div className="chat" ref={chatRef} role="log" aria-label="Conversation" data-lenis-prevent>
-          {!latest && <p className="chat__empty">Your conversation appears here.</p>}
+          {!latest && (
+            <p className="chat__empty">
+              <strong>Say what’s wrong, when it started and your name.</strong> Your conversation
+              appears here.
+            </p>
+          )}
           {talk.results.map((result) => (
             <div className="reply" key={result.audioUrl} lang={result.language ?? undefined}>
               <p className="reply__who" lang="en">You said</p>

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useRef, useState } from 'react'
+import ContactForm from '../components/ContactForm'
 import ErrorBoundary from '../components/ErrorBoundary'
 import FlowDiagram from '../components/FlowDiagram'
 import RecordButton from '../components/RecordButton'
@@ -132,7 +133,7 @@ function Landing() {
 
   return (
     <div className="landing" id="top">
-      <SiteHeader lang={example.lang === 'mr' ? 'mr' : 'hi'} />
+      <SiteHeader />
 
       <main>
         <section className="wrap hero">
@@ -141,20 +142,20 @@ function Landing() {
             <p>Speak any of 10 Indian languages or English. Talket replies out loud.</p>
             <RecordButton>Record a message</RecordButton>
           </div>
+          <div className="hero__picker" role="group" aria-label="Example language">
+            {LANGUAGES.map((option) => (
+              <button
+                key={option.lang}
+                type="button"
+                lang={option.lang}
+                aria-pressed={option === example}
+                onClick={() => setExample(option)}
+              >
+                {option.name}
+              </button>
+            ))}
+          </div>
           <div className="hero__stage">
-            <div className="hero__picker" role="group" aria-label="Example language">
-              {LANGUAGES.map((option) => (
-                <button
-                  key={option.lang}
-                  type="button"
-                  lang={option.lang}
-                  aria-pressed={option === example}
-                  onClick={() => setExample(option)}
-                >
-                  {option.name}
-                </button>
-              ))}
-            </div>
             <p className="bubble bubble--customer" lang={example.lang}>
               {example.customer}
             </p>
@@ -174,7 +175,7 @@ function Landing() {
         </section>
 
         <section className="wrap try" id="try">
-          <div>
+          <div className="try__intro">
             <h2>Try it now</h2>
             <p>
               Record a problem in your language and hear Talket answer in it. Keep it under 30
@@ -221,6 +222,8 @@ function Landing() {
             ))}
           </dl>
         </section>
+
+        <ContactForm />
       </main>
 
       <SiteFooter />

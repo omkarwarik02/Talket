@@ -1,17 +1,9 @@
 .tickets {
+  display: grid;
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.tickets li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-3);
-  padding: 28px 0 22px;
-  border-top: 1px solid #262626;
 }
 
 .tickets__record {
@@ -26,15 +18,106 @@
   margin-bottom: var(--space-3);
 }
 
-.tickets h2 {
-  margin: 0 0 4px;
-  font-size: 25px;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
+/* Each ticket is two pieces of paper: the problem, and a stub with its status. */
+.tickets li {
+  --paper: var(--bg);
+  --edge: var(--ink);
+  --hole: 22px;
+
+  display: grid;
+  color: var(--ink);
 }
 
-.tickets li > div:first-child p {
+/* The team's turn: white paper. */
+.tickets .is-team {
+  --paper: #fff;
+  --edge: #fff;
+  --ink: #000;
+  --ink-soft: #5c5c5c;
+  --ink-hover: #333;
+  --on-ink: #fff;
+}
+
+.tickets .is-closed {
+  --edge: var(--line);
+  --ink: var(--ink-soft);
+}
+
+.tickets__main,
+.tickets__state {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  border: 2px solid var(--edge);
+  background: var(--paper);
+}
+
+.tickets__main {
+  padding: 26px var(--space-3) 18px;
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+}
+
+.tickets__state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 20px var(--space-3) 18px;
+  border-top: 2px dashed var(--ink-soft);
+  border-radius: 0 0 6px 6px;
+}
+
+/* Half circles cut out of the paper at both ends of the tear line. */
+.tickets li:not(.is-closed) .tickets__state::before,
+.tickets li:not(.is-closed) .tickets__state::after {
+  position: absolute;
+  top: calc(var(--hole) / -2 - 1px);
+  box-sizing: border-box;
+  width: var(--hole);
+  height: var(--hole);
+  border: 2px solid var(--edge);
+  border-radius: 50%;
+  background: #000;
+  content: '';
+}
+
+.tickets li:not(.is-closed) .tickets__state::before {
+  left: calc(var(--hole) / -2 - 2px);
+  clip-path: inset(0 0 0 50%);
+}
+
+.tickets li:not(.is-closed) .tickets__state::after {
+  right: calc(var(--hole) / -2 - 2px);
+  clip-path: inset(0 50% 0 0);
+}
+
+/* Closed: the customer has torn off the stub. */
+.tickets .is-closed {
+  gap: 10px;
+}
+
+.tickets .is-closed .tickets__main {
+  border-bottom: 2px dashed var(--edge);
+}
+
+.tickets .is-closed .tickets__state {
+  border-top-color: var(--edge);
+  rotate: -1deg;
+}
+
+.tickets h2 {
+  margin: 0 0 var(--space-1);
+  font-size: clamp(32px, 4.4vw, 44px);
+  font-stretch: 75%;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.tickets__main p {
   color: var(--ink-soft);
 }
 
@@ -42,15 +125,11 @@
   margin-left: var(--space-2);
 }
 
-.tickets .is-closed h2,
-.tickets .is-closed .tickets__state {
-  color: var(--ink-soft);
-}
-
-.tickets__state {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
+.tickets__state p {
+  padding-top: 4px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .tickets button {
@@ -72,5 +151,54 @@
 
 .tickets button:focus-visible {
   outline: 3px solid var(--ink);
-  outline-offset: 4px;
+  outline-offset: 3px;
+}
+
+/* Wide: the stub is on the right and the tear line stands up. */
+@media (min-width: 700px) {
+  .tickets li {
+    grid-template-columns: minmax(0, 1fr) 220px;
+  }
+
+  .tickets__main {
+    border-right: 0;
+    border-bottom: 2px solid var(--edge);
+    border-radius: 6px 0 0 6px;
+  }
+
+  .tickets__state {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    border-top: 2px solid var(--edge);
+    border-left: 2px dashed var(--ink-soft);
+    border-radius: 0 6px 6px 0;
+  }
+
+  .tickets li:not(.is-closed) .tickets__state::before,
+  .tickets li:not(.is-closed) .tickets__state::after {
+    right: auto;
+    left: calc(var(--hole) / -2 - 1px);
+  }
+
+  .tickets li:not(.is-closed) .tickets__state::before {
+    top: calc(var(--hole) / -2 - 2px);
+    clip-path: inset(50% 0 0 0);
+  }
+
+  .tickets li:not(.is-closed) .tickets__state::after {
+    top: auto;
+    bottom: calc(var(--hole) / -2 - 2px);
+    clip-path: inset(0 0 50% 0);
+  }
+
+  .tickets .is-closed .tickets__main {
+    border-right: 2px dashed var(--edge);
+    border-bottom: 2px solid var(--edge);
+  }
+
+  .tickets .is-closed .tickets__state {
+    border-left-color: var(--edge);
+    rotate: 1.5deg;
+  }
 }

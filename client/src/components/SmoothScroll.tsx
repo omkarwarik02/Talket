@@ -29,8 +29,25 @@ function SmoothScroll() {
     }
     isFirstPage.current = false
     lenisRef.current?.resize()
-    if (target) target.scrollIntoView({ behavior: 'instant' })
-    else window.scrollTo({ top: 0, behavior: 'instant' })
+    if (!target) {
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      return
+    }
+    target.scrollIntoView({ behavior: 'instant' })
+    // The fonts change the height of the text above, so go there again once they have loaded,
+    // unless the visitor has already moved on.
+    const inputs = ['wheel', 'touchstart', 'pointerdown', 'keydown']
+    let isWaiting = true
+    const stop = () => {
+      isWaiting = false
+      for (const input of inputs) window.removeEventListener(input, stop)
+    }
+    for (const input of inputs) window.addEventListener(input, stop, { passive: true })
+    document.fonts.ready.then(() => {
+      if (isWaiting) target.scrollIntoView({ behavior: 'instant' })
+      stop()
+    })
+    return stop
   }, [pathname])
 
   return null

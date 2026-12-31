@@ -1,11 +1,20 @@
-import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router'
-import { getSession, signOut, type Session } from '../api/client'
+import { useEffect, useState, type ReactNode } from 'react'
+import { getSession, signOut, TALK_SENT, type Session } from '../api/client'
 import './Account.css'
 
-/** Who is using Talket on this browser, and the way out. New visitors see nothing. */
-function Account() {
-  const navigate = useNavigate()
+/** Who is using Talket on this browser, and the way out. */
+function Account({
+  isBrief = false,
+  visitor = null,
+  onAsk,
+}: {
+  /** Shows only the way out. */
+  isBrief?: boolean
+  /** What people who aren't logged in see instead. */
+  visitor?: ReactNode
+  /** Called when a guest is asked to confirm. */
+  onAsk?: () => void
+}) {
   const [session, setSession] = useState<Session | null>(null)
   const [isAsking, setIsAsking] = useState(false)
   const [hasFailed, setHasFailed] = useState(false)
@@ -17,30 +26,48 @@ function Account() {
     return () => request.abort()
   }, [])
 
-  if (!session?.signedIn) return null
+  const isSignedIn = session?.signedIn ?? false
+
+  useEffect(() => {
+    if (isSignedIn) return
+    const check = () => {
+      getSession().then(setSession, () => {})
+    }
+    window.addEventListener(TALK_SENT, check)
+    return () => window.removeEventListener(TALK_SENT, check)
+  }, [isSignedIn])
+
+  if (!session?.signedIn) return visitor
 
   const logOut = async () => {
     setHasFailed(false)
     try {
       await signOut()
-      navigate('/')
+      // A full load, so nothing from the conversation stays on the page.
+      window.location.assign('/')
     } catch {
       setHasFailed(true)
     }
   }
 
+  const ask = () => {
+    setIsAsking(!isAsking)
+    onAsk?.()
+  }
+
   return (
     <div className="account">
       <div className="account__links">
-        {session.isGuest ? (
-          <a href="/api/session/google">Sign in with Google</a>
-        ) : (
-          <span>{session.email}</span>
-        )}
+        {!isBrief &&
+          (session.isGuest ? (
+            <a href="/api/session/google">Sign in with Google</a>
+          ) : (
+            <span>{session.email}</span>
+          ))}
         <button
           type="button"
           aria-expanded={session.isGuest ? isAsking : undefined}
-          onClick={() => (session.isGuest ? setIsAsking((asking) => !asking) : logOut())}
+          onClick={session.isGuest ? ask : logOut}
         >
           Log out
         </button>

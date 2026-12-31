@@ -29,8 +29,11 @@
 
 .shell h1 {
   margin: clamp(32px, 8vh, 80px) 0 var(--space-2);
-  font: 580 clamp(38px, 6vw, 60px) / 1.05 'Anek Devanagari Variable', sans-serif;
-  letter-spacing: -0.03em;
+  font-size: clamp(56px, 8vw, 104px);
+  font-stretch: 75%;
+  font-weight: 740;
+  line-height: 0.9;
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
@@ -39,4 +42,30 @@
   margin-bottom: var(--space-4);
   color: var(--ink-soft);
   font-size: 20px;
+}
+
+/* The intro sits beside the title, so the tool starts higher on the screen. */
+@media (min-width: 1000px) {
+  .shell--wide main {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: end;
+    column-gap: var(--space-6);
+  }
+
+  .shell--wide .shell__intro {
+    justify-self: end;
+    max-width: 38ch;
+    margin-bottom: var(--space-2);
+  }
+
+  .shell--wide main > :nth-child(n + 3) {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .shell--wide h1 {
+    margin-top: var(--space-4);
+    margin-bottom: var(--space-3);
+  }
 }

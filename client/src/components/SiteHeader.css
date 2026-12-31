@@ -1,18 +1,27 @@
-/* A bar of frosted glass: the page blurs as it passes underneath. Like Talket,
-   it answers in your language: words roll into Hindi or Marathi when pointed at,
-   and the section being read stays in that language. */
+/* A bar of frosted glass: the page blurs as it passes underneath. */
 .site-header {
+  --glass:
+    linear-gradient(rgb(255 255 255 / 11%), rgb(255 255 255 / 4%)),
+    rgb(0 0 0 / 62%);
+
   position: sticky;
   z-index: 10;
   top: 0;
+  color: var(--ink);
+}
+
+/* Over the white parts of the page the glass is white and the text black. */
+.site-header.is-light {
+  --ink: #000;
+  --on-ink: #fff;
+  --ink-hover: #333;
+  --glass: rgb(255 255 255 / 82%);
 }
 
 /* The glass is its own layer, so the phone menu can blur the page as well. */
 .site-header::before,
 .site-header.is-open nav {
-  background:
-    linear-gradient(rgb(255 255 255 / 11%), rgb(255 255 255 / 4%)),
-    rgb(0 0 0 / 62%);
+  background: var(--glass);
   -webkit-backdrop-filter: blur(20px) saturate(1.4);
   backdrop-filter: blur(20px) saturate(1.4);
 }
@@ -52,26 +61,52 @@
 
 .site-header nav a {
   padding: 12px 0 5px;
-  color: #e4e4e4;
-  transition: color 0.2s;
-}
-
-.site-header nav a:hover,
-.site-header nav a[aria-current] {
   color: var(--ink);
+  line-height: 1.5;
 }
 
-.site-header .site-header__start {
+.site-header .account__links {
+  justify-self: end;
+}
+
+.site-header .site-header__start,
+.site-header .account__links button {
   justify-self: end;
   padding: 10px 20px 5px;
   border-radius: 999px;
   background: var(--ink);
   color: var(--on-ink);
   font-weight: 560;
+  line-height: 1.5;
+  text-decoration: none;
 }
 
-.site-header .site-header__start:hover {
+.site-header .site-header__start:hover,
+.site-header .account__links button:hover {
   background: var(--ink-hover);
+}
+
+/* Drops down from the header, like the phone menu. */
+.site-header .account__warning {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: clamp(20px, 4vw, 64px);
+  box-sizing: border-box;
+  width: min(420px, 100% - 40px);
+  padding: 22px var(--space-3) var(--space-2);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--on-ink);
+}
+
+.site-header.is-open .account__warning {
+  display: none;
+}
+
+.site-header nav a:hover,
+.site-header nav a[aria-current] {
+  text-decoration: underline;
+  text-underline-offset: 6px;
 }
 
 .site-header__menu {
@@ -83,79 +118,6 @@
   color: var(--ink);
   font: inherit;
   cursor: pointer;
-}
-
-/* Both versions share one cell, so the bar never shifts as they swap. */
-.roll {
-  display: grid;
-  justify-items: center;
-  line-height: 1.5;
-  overflow: clip;
-  /* Room for Devanagari marks above and below the line. */
-  overflow-clip-margin: 2px;
-}
-
-.roll > span {
-  grid-area: 1 / 1;
-  white-space: nowrap;
-}
-
-.roll > [lang],
-.site-header a:is(:hover, :focus-visible, [aria-current]) .roll > :first-child {
-  opacity: 0;
-}
-
-.roll > [lang] {
-  transform: translateY(110%);
-}
-
-.site-header a:is(:hover, :focus-visible, [aria-current]) .roll > :first-child {
-  transform: translateY(-110%);
-}
-
-.site-header a:is(:hover, :focus-visible, [aria-current]) .roll > [lang] {
-  opacity: 1;
-  transform: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .roll > span {
-    transition:
-      transform 0.4s cubic-bezier(0.3, 0.9, 0.3, 1),
-      opacity 0.25s;
-  }
-
-  /* The bar first appears in the chosen language, then rolls into English one
-     word at a time. */
-  .roll > :first-child {
-    animation: roll-in 0.5s calc(0.7s + var(--order) * 90ms) cubic-bezier(0.3, 0.9, 0.3, 1) backwards;
-  }
-
-  .roll > [lang] {
-    animation: roll-out 0.5s calc(0.7s + var(--order) * 90ms) cubic-bezier(0.3, 0.9, 0.3, 1) backwards;
-  }
-
-  .site-header a:is(:hover, :focus-visible, [aria-current]) .roll > span {
-    animation: none;
-  }
-}
-
-@keyframes roll-in {
-  from {
-    opacity: 0;
-    transform: translateY(110%);
-  }
-}
-
-@keyframes roll-out {
-  from {
-    opacity: 1;
-    transform: none;
-  }
-  to {
-    opacity: 0;
-    transform: translateY(-110%);
-  }
 }
 
 @media (max-width: 900px) {
@@ -182,30 +144,15 @@
     gap: 0;
   }
 
+  /* White glass on a white page needs an edge. */
+  .site-header.is-light.is-open nav {
+    border-bottom: 2px solid var(--ink);
+  }
+
   .site-header nav a {
     padding: 14px 0 11px;
     color: var(--ink);
     font-size: 22px;
-  }
-
-  .site-header nav .roll {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-2);
-  }
-
-  .site-header #site-menu a .roll > span:is(:first-child, [lang]) {
-    opacity: 1;
-    animation: none;
-    transform: none;
-  }
-
-  .site-header nav a .roll > [lang] {
-    color: #d6d6d6;
-  }
-
-  .site-header nav a[aria-current] .roll > [lang] {
-    color: var(--ink);
   }
 }
 
@@ -214,7 +161,8 @@
     font-size: 21px;
   }
 
-  .site-header .site-header__start {
+  .site-header .site-header__start,
+  .site-header .account__links button {
     padding-inline: 16px;
     font-size: 16px;
   }

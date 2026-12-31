@@ -13,6 +13,14 @@ const SAMPLES: Ticket[] = [
   { id: 'TKT-1039', customerId: 'CUS-1702', name: 'Ravi', problem: 'AC making noise', priority: 'Low', team: 'Repairs', startedAt: 'last week', language: 'Hindi', status: 'Closed' },
 ]
 
+/** The paper shows whose turn it is: white for the team, black for the customer, torn when closed. */
+const PAPER: Record<Ticket['status'], string> = {
+  Open: 'is-team',
+  Reopened: 'is-team',
+  'Waiting for customer': 'is-customer',
+  Closed: 'is-closed',
+}
+
 function AdminDashboard() {
   const [tickets, setTickets] = useState<Ticket[] | null>(null)
   const [isSample, setIsSample] = useState(false)
@@ -72,8 +80,8 @@ function AdminDashboard() {
           const { id, customerId, name, problem, priority, team, startedAt, language, status } = ticket
           const canResolve = status === 'Open' || status === 'Reopened'
           return (
-            <li key={id} className={status === 'Closed' ? 'is-closed' : undefined}>
-              <div>
+            <li key={id} className={PAPER[status]}>
+              <div className="tickets__main">
                 <h2>{problem}</h2>
                 <p>
                   {[`${priority} priority`, team, name, language, startedAt && `started ${startedAt}`]

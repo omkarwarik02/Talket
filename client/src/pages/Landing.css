@@ -19,10 +19,15 @@
 }
 
 .landing h2 {
-  font-size: clamp(34px, 4.2vw, 60px);
-  font-weight: 560;
-  line-height: 1.12;
-  letter-spacing: -0.022em;
+  font-size: clamp(48px, 6.6vw, 96px);
+  line-height: 0.92;
+}
+
+/* Condensed and heavy, so a headline can be large and still take few lines. */
+.landing main :is(h1, h2) {
+  font-stretch: 75%;
+  font-weight: 740;
+  letter-spacing: -0.015em;
 }
 
 .landing main > [id] {
@@ -69,39 +74,40 @@
   background: var(--ink-hover);
 }
 
-/* Hero: the ball listens between the two sides of a conversation. */
+/* Hero: the promise on the left, a conversation around the ball on the right, and
+   the languages in a line below both. */
 .hero {
+  display: grid;
+  gap: var(--space-5);
   padding-top: clamp(var(--space-3), 5svh, var(--space-6));
-  text-align: center;
 }
 
 .hero h1 {
-  max-width: 11.5em;
-  margin-inline: auto;
-  font-size: clamp(42px, min(6vw, 10svh), 88px);
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.038em;
+  max-width: 5.6em;
+  font-size: clamp(60px, 9vw, 130px);
+  line-height: 0.86;
 }
 
 .hero__intro > p {
-  max-width: 32em;
-  margin: var(--space-2) auto var(--space-3);
+  max-width: 25em;
+  margin: var(--space-3) 0;
   color: var(--ink-soft);
-  font-size: 20px;
+  font-size: 21px;
   line-height: 1.4;
   text-wrap: balance;
 }
 
 .hero__stage {
   display: grid;
-  gap: var(--space-2);
-  margin-top: var(--space-5);
+  grid-template-rows: auto 1fr auto;
 }
 
+/* The bubbles overlap the ball's edge. */
 .hero__ball.crystalized-ball {
+  grid-area: 1 / 1 / 4 / 2;
   justify-self: center;
-  width: var(--ball, min(100%, 380px));
+  width: var(--ball, min(100%, 420px));
+  margin-block: var(--space-5);
   height: auto;
   aspect-ratio: 1;
 }
@@ -109,9 +115,7 @@
 .hero__picker {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 0 var(--space-3);
-  margin-bottom: var(--space-2);
 }
 
 .hero__picker button {
@@ -121,7 +125,7 @@
   border-bottom: 2px solid transparent;
   background: none;
   color: var(--ink-soft);
-  font: inherit;
+  font: 560 clamp(22px, 2.3vw, 32px) / 1.5 var(--font-names);
   cursor: pointer;
 }
 
@@ -135,6 +139,7 @@
 }
 
 .bubble {
+  z-index: 1;
   max-width: 15em;
   padding: 0.7em 1em 0.52em;
   border: 2px solid var(--ink);
@@ -146,6 +151,7 @@
 }
 
 .bubble--customer {
+  grid-area: 1 / 1;
   justify-self: start;
   border-bottom-left-radius: 0.2em;
   background: var(--ink);
@@ -153,8 +159,10 @@
 }
 
 .bubble--agent {
+  grid-area: 3 / 1;
   justify-self: end;
   border-bottom-right-radius: 0.2em;
+  background: var(--bg);
 }
 
 /* The real recorder, ready to use */
@@ -174,7 +182,7 @@
 
 /* Holds the recorder's place while it loads, so the page doesn't jump. */
 .try__recorder {
-  min-height: 400px;
+  min-height: 454px;
 }
 
 /* How it works: three sentences that light up as you scroll. */
@@ -183,16 +191,14 @@
 }
 
 .how .scroll-reveal {
-  max-width: 17em;
-  margin: 0 auto;
-  text-align: center;
+  margin: 0;
+  text-wrap: wrap;
 }
 
 .how .scroll-reveal-text {
-  font-size: clamp(34px, 4.6vw, 64px);
-  font-weight: 560;
-  line-height: 1.15;
-  letter-spacing: -0.025em;
+  font-size: clamp(48px, 7.6vw, 112px);
+  font-weight: inherit;
+  line-height: 0.94;
 }
 
 /* The story on the left moves the ticket on the right. */
@@ -208,7 +214,7 @@
 }
 
 .story h2 {
-  max-width: 9em;
+  max-width: 7em;
 }
 
 .story__now {
@@ -265,9 +271,9 @@
 }
 
 .questions dt {
-  font-size: 24px;
-  font-weight: 560;
-  line-height: 1.25;
+  font-size: 26px;
+  font-weight: 620;
+  line-height: 1.2;
 }
 
 .questions dd {
@@ -278,52 +284,66 @@
   line-height: 1.45;
 }
 
+@media (min-width: 700px) {
+  .questions dl {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-5);
+  }
+}
+
 @media (min-width: 800px) {
-  .hero {
-    /* Sized so the whole ball fits on the first screen. */
-    --ball: clamp(290px, min(42vw, 100svh - 400px), 600px);
-  }
-
-  .hero__stage {
-    grid-template-columns: minmax(0, 1fr) calc(var(--ball) * 0.88) minmax(0, 1fr);
-    grid-template-rows: 1fr auto;
-    gap: 0;
-    margin-top: 0;
-  }
-
-  .hero__ball.crystalized-ball {
-    grid-area: 1 / 2 / 3 / 3;
-  }
-
-  .bubble--customer {
-    grid-area: 1 / 1;
-    align-self: start;
-    margin-top: calc(var(--ball) * 0.2);
-  }
-
-  .bubble--agent {
-    grid-area: 1 / 3 / 3 / 4;
-    align-self: end;
-    margin-bottom: calc(var(--ball) * 0.2);
-  }
-
-  .hero__picker {
-    grid-area: 2 / 1;
-    justify-content: start;
-    margin-bottom: calc(var(--ball) * 0.12);
-  }
-
   .try {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    align-items: center;
+  }
+
+  .try__recorder {
+    min-height: 520px;
+  }
+
+  /* The heading lines up with the top of the recorder, the text with its foot. */
+  .try__intro {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
   }
 
   .story__grid {
     grid-template-columns: 1fr 400px;
     align-items: center;
   }
+}
 
-  .questions {
-    grid-template-columns: 1fr 1fr;
+@media (min-width: 1000px) {
+  .hero {
+    /* Sized so the languages below it still fit on the first screen. */
+    --ball: clamp(340px, min(35vw, 100svh - 230px), 500px);
+
+    grid-template-columns: minmax(0, 1fr) var(--ball);
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+    padding-top: clamp(var(--space-3), 6svh, var(--space-6));
+  }
+
+  .hero__picker {
+    grid-area: 2 / 1 / 3 / 3;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: var(--space-1);
+  }
+
+  .hero__stage {
+    grid-area: 1 / 2;
+  }
+
+  .hero__ball.crystalized-ball {
+    margin-block: 0;
+  }
+
+  .bubble--customer {
+    margin-top: calc(var(--ball) * 0.12);
+  }
+
+  .bubble--agent {
+    margin-bottom: calc(var(--ball) * 0.12);
   }
 }

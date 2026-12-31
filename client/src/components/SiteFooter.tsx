@@ -14,9 +14,7 @@ function SiteFooter() {
     <footer className="site-footer">
       <div className="site-footer__inner">
         <div className="site-footer__top">
-          <p className="site-footer__line">
-            <span lang="hi">बोलिए।</span> <span lang="mr">बोला.</span> <span>Speak.</span>
-          </p>
+          <p className="site-footer__line">Speak.</p>
           <nav aria-label="Footer">
             <div>
               <h2>Learn</h2>
@@ -45,10 +43,8 @@ function SiteFooter() {
             <div>
               <h2>Languages</h2>
               <ul className="site-footer__languages">
-                {LANGUAGES.map(({ lang, name }) => (
-                  <li key={lang} lang={lang}>
-                    {name}
-                  </li>
+                {LANGUAGES.map(({ lang, englishName }) => (
+                  <li key={lang}>{englishName}</li>
                 ))}
               </ul>
             </div>
